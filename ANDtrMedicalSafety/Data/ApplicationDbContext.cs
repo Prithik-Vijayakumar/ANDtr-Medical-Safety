@@ -63,9 +63,10 @@ namespace ANDtrMedicalSafety.Data
 
             // User - Comments
             modelBuilder.Entity<Comment>()
-                .HasOne<User>()
-                .WithMany()
-                .HasForeignKey(c => c.UserID);
+    .HasOne<User>()
+    .WithMany()
+    .HasForeignKey(c => c.UserID)
+    .OnDelete(DeleteBehavior.NoAction);
 
             // Finding - SharedFindings
             modelBuilder.Entity<SharedFinding>()
@@ -75,9 +76,10 @@ namespace ANDtrMedicalSafety.Data
 
             // User - SharedFindings
             modelBuilder.Entity<SharedFinding>()
-                .HasOne<User>()
-                .WithMany()
-                .HasForeignKey(s => s.CustomerID);
+    .HasOne<User>()
+    .WithMany()
+    .HasForeignKey(s => s.CustomerID)
+    .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

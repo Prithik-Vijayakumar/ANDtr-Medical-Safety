@@ -1,0 +1,115 @@
+@model IEnumerable<ANDtrMedicalSafety.Models.SafetyNotice>
+
+@{
+    ViewData["Title"] = "Review Summary";
+
+    var comments = ViewBag.Comments as Dictionary<int, string>
+        ?? new Dictionary<int, string>();
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page">
+
+    <div class="rr-breadcrumb">
+        Risk Management / New Risk Review / Summary
+    </div>
+
+    <h2 class="rr-heading">Review Summary</h2>
+
+    <p class="rr-subtitle">
+        Review your selected safety notices and analysis comments.
+    </p>
+
+    <div class="rr-steps">
+
+        <div class="rr-step">
+            <span class="rr-step-number">1</span>
+            Select Notices
+        </div>
+
+        <div class="rr-step-line"></div>
+
+        <div class="rr-step active" aria-current="step">
+            <span class="rr-step-number">2</span>
+            Add Comments
+        </div>
+
+        <div class="rr-step-line"></div>
+
+        <div class="rr-step">
+            <span class="rr-step-number">3</span>
+            Save Review
+        </div>
+
+    </div>
+
+    <div class="rr-panel">
+
+        <div class="alert alert-success">
+            Analysis comments received successfully.
+        </div>
+
+        <h4 class="rr-section-heading">
+            @ViewBag.ReviewTitle
+        </h4>
+
+        <p>
+            Total selected notices: @Model.Count()
+        </p>
+
+        @foreach (var notice in Model)
+        {
+            <div class="border rounded p-3 mb-3">
+
+                <h5 class="rr-notice-title">
+                    @notice.Title
+                </h5>
+
+                <div class="rr-notice-meta">
+                    Device: @notice.DeviceName
+                    <br />
+                    Manufacturer: @notice.Manufacturer
+                    <br />
+                    Published:
+                    @notice.NoticeDate.ToString("dd MMM yyyy")
+                    <br />
+                    Recall Type: @notice.RecallType
+                </div>
+
+                <hr />
+
+                <strong>Employee Analysis</strong>
+
+                <div class="bg-light rounded p-3 mt-2">
+
+                    @if (comments.TryGetValue(
+                        notice.NoticeID, out var comment)
+                        && !string.IsNullOrWhiteSpace(comment))
+                    {
+                        <p class="mb-0"
+                           style="white-space: pre-wrap;">@comment</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            No comment added.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+        <a asp-controller="RiskReview"
+           asp-action="SelectNotices"
+           class="btn btn-outline-secondary mt-3">
+            Back to Select Notices
+        </a>
+
+    </div>
+
+</div>

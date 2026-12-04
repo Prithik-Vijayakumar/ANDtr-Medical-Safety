@@ -26,6 +26,11 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area=""
+                               asp-controller="RiskReviews"
+                               asp-action="SelectReview">Generate Reports</a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -36,7 +41,7 @@
             @RenderBody()
         </main>
     </div>
-
+    
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - ANDtrMedicalSafety - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>

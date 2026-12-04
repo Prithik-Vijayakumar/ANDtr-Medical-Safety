@@ -1,0 +1,56 @@
+﻿@model IEnumerable<ANDtrMedicalSafety.Models.RiskReview>
+
+@{
+    ViewData["Title"] = "Select Risk Review";
+}
+
+<h2>Select Risk Review</h2>
+
+<p>Select a risk review to generate a report.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No risk reviews available.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Review ID</th>
+                    <th>Review Title</th>
+                    <th>Review Date</th>
+                    <th>Review Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td>@review.ReviewID</td>
+                        <td>@review.ReviewTitle</td>
+                        <td>
+                            @review.ReviewDate.ToString("yyyy-MM-dd")
+                        </td>
+                        <td>@review.ReviewStatus</td>
+                        <td>
+                            <a asp-controller="RiskReviews"
+                               asp-action="GenerateReport"
+                               asp-route-id="@review.ReviewID"
+                               class="btn btn-primary">
+                                Generate Report
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+}

@@ -1,6 +1,5 @@
 using ANDtrMedicalSafety.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,17 +10,6 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Configure Authentication
-builder.Services.AddAuthentication(
-    CookieAuthenticationDefaults.AuthenticationScheme
-)
-.AddCookie(options =>
-{
-    options.LoginPath = "/Account/Login";
-});
-
-builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -35,7 +23,6 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

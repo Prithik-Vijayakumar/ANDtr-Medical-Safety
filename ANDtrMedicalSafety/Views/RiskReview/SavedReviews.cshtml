@@ -1,0 +1,77 @@
+@model IEnumerable<ANDtrMedicalSafety.Models.RiskReview>
+
+@{
+    ViewData["Title"] = "Saved Risk Reviews";
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page">
+
+    <div class="rr-breadcrumb">
+        Risk Management / Saved Reviews
+    </div>
+
+    <h2 class="rr-heading">Saved Risk Reviews</h2>
+
+    <p class="rr-subtitle">
+        Access previously saved risk-review findings.
+    </p>
+
+    <div class="rr-panel">
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                No saved risk reviews found.
+            </div>
+        }
+        else
+        {
+            <p>Total saved reviews: @Model.Count()</p>
+
+            @foreach (var review in Model)
+            {
+                <div class="border rounded p-3 mb-3">
+
+                    <h5 class="rr-notice-title">
+                        @review.ReviewTitle
+                    </h5>
+
+                    <p>
+                        Review ID: @review.ReviewID
+                    </p>
+
+                    <p>
+                        Saved Date:
+                        @review.ReviewDate.ToString("dd MMM yyyy")
+                    </p>
+
+                    <p>
+                        Status:
+                        <span class="badge bg-success">
+                            @review.ReviewStatus
+                        </span>
+                    </p>
+<a asp-controller="RiskReview"
+   asp-action="ViewFindings"
+   asp-route-id="@review.ReviewID"
+   class="btn btn-outline-primary">
+    View Findings
+</a>
+
+                </div>
+            }
+        }
+
+        <a asp-controller="RiskReview"
+           asp-action="SelectNotices"
+           class="btn btn-primary mt-3">
+            Create New Risk Review
+        </a>
+
+    </div>
+
+</div>

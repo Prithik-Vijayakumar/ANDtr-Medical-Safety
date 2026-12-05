@@ -115,7 +115,15 @@
 
             </div>
         }
-
+        @if (review != null && findings.Any())
+        {
+            <a asp-controller="ShareFindings"
+               asp-action="Index"
+               asp-route-reviewId="@review.ReviewID"
+               class="btn btn-primary mt-3">
+                Share Findings
+            </a>
+        }
         <a asp-controller="RiskReview"
            asp-action="SavedReviews"
            class="btn btn-outline-secondary mt-3">

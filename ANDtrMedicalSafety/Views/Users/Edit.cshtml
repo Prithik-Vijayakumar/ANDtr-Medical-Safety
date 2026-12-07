@@ -1,0 +1,39 @@
+﻿@model ANDtrMedicalSafety.Models.User
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-3">Edit User</h2>
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="UserID" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label">Full Name</label>
+                        <input asp-for="FullName" class="form-control" required />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email Address</label>
+                        <input asp-for="Email" type="email" class="form-control" required />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password (leave blank to keep current)</label>
+                        <input type="password" id="newPassword" name="newPassword" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="RoleID" class="form-label">Role</label>
+                        <select asp-for="RoleID" asp-items="ViewBag.Roles" class="form-select"></select>
+                        <span asp-validation-for="RoleID" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-dark">Save User</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

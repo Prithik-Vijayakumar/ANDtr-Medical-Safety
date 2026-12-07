@@ -1,4 +1,6 @@
-﻿using ANDtrMedicalSafety.Models;
+﻿using System.Security.Cryptography;
+using System.Text;
+using ANDtrMedicalSafety.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ANDtrMedicalSafety.Data
@@ -63,10 +65,10 @@ namespace ANDtrMedicalSafety.Data
 
             // User - Comments
             modelBuilder.Entity<Comment>()
-    .HasOne<User>()
-    .WithMany()
-    .HasForeignKey(c => c.UserID)
-    .OnDelete(DeleteBehavior.NoAction);
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(c => c.UserID)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Finding - SharedFindings
             modelBuilder.Entity<SharedFinding>()
@@ -76,10 +78,61 @@ namespace ANDtrMedicalSafety.Data
 
             // User - SharedFindings
             modelBuilder.Entity<SharedFinding>()
-    .HasOne<User>()
-    .WithMany()
-    .HasForeignKey(s => s.CustomerID)
-    .OnDelete(DeleteBehavior.NoAction);
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(s => s.CustomerID)
+                .OnDelete(DeleteBehavior.NoAction);
+        }
+
+        public static string HashPassword(string password)
+        {
+            byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(password));
+            return Convert.ToHexString(bytes);
+        }
+
+        public static void SeedDefaultUsersAndRoles(ApplicationDbContext context)
+        {
+            if (!context.Roles.Any())
+            {
+                context.Roles.AddRange(
+                    new Role { RoleName = "Administrator" },
+                    new Role { RoleName = "Employee" },
+                    new Role { RoleName = "Customer" }
+                );
+                context.SaveChanges();
+            }
+
+            if (!context.Users.Any())
+            {
+                int adminRoleId = context.Roles.First(r => r.RoleName == "Administrator").RoleID;
+                int employeeRoleId = context.Roles.First(r => r.RoleName == "Employee").RoleID;
+                int customerRoleId = context.Roles.First(r => r.RoleName == "Customer").RoleID;
+
+                context.Users.AddRange(
+                    new User
+                    {
+                        FullName = "System Admin",
+                        Email = "admin@andtr.com",
+                        PasswordHash = HashPassword("Admin@123"),
+                        RoleID = adminRoleId
+                    },
+                    new User
+                    {
+                        FullName = "Sarah Jenkins",
+                        Email = "employee@andtr.com",
+                        PasswordHash = HashPassword("Employee@123"),
+                        RoleID = employeeRoleId
+                    },
+                    new User
+                    {
+                        FullName = "MedCare Clinic",
+                        Email = "customer@andtr.com",
+                        PasswordHash = HashPassword("Customer@123"),
+                        RoleID = customerRoleId
+                    }
+                );
+                context.SaveChanges();
+            }
         }
     }
 }

@@ -13,9 +13,34 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isLoginPage = controller == "Account" && action == "Login";
+    var isUsersPage = controller == "Users" && action == "Index";
 }
-<body class="@(isLoginPage ? "login-layout" : "app-layout")">
-    @if (!isLoginPage)
+<body class="@(isLoginPage ? "login-layout" : isUsersPage ? "admin-layout" : "app-layout")">
+    @if (isUsersPage)
+    {
+        <header class="admin-topbar">
+            <a class="admin-wordmark" asp-controller="Home" asp-action="Index">ANDtr</a>
+            <div class="admin-account">
+                <span class="admin-role-label">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="admin-logout">Logout</button></form>
+            </div>
+        </header>
+        <div class="admin-shell">
+            <aside class="admin-sidebar" aria-label="Main navigation">
+                <a asp-controller="Home" asp-action="Index" class="admin-nav-link">Dashboard</a>
+                <a asp-controller="Users" asp-action="Index" class="admin-nav-link active" aria-current="page">User Management</a>
+                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link">Privacy</a>
+            </aside>
+            <main role="main" class="admin-main">@RenderBody()</main>
+        </div>
+        <footer class="admin-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
+    }
+    else if (isLoginPage)
+    {
+        <div class="login-content"><main role="main">@RenderBody()</main></div>
+        <footer class="login-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
+    }
+    else
     {
         <header>
             <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
@@ -48,13 +73,9 @@
                         <ul class="navbar-nav">
                             @if (User.Identity?.IsAuthenticated == true)
                             {
-                                <li class="nav-item d-flex align-items-center me-3">
-                                    <span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
-                                </li>
+                                <li class="nav-item d-flex align-items-center me-3"><span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span></li>
                                 <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
-                                    </form>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline"><button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button></form>
                                 </li>
                             }
                             else
@@ -66,21 +87,8 @@
                 </div>
             </nav>
         </header>
-    }
-
-    <div class="@(isLoginPage ? "login-content" : "container")">
-        <main role="main" class="@(isLoginPage ? string.Empty : "pb-3")">@RenderBody()</main>
-    </div>
-
-    @if (isLoginPage)
-    {
-        <footer class="login-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
-    }
-    else
-    {
-        <footer class="border-top footer text-muted">
-            <div class="container">&copy; 2026 - ANDtrMedicalSafety - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div>
-        </footer>
+        <div class="container"><main role="main" class="pb-3">@RenderBody()</main></div>
+        <footer class="border-top footer text-muted"><div class="container">&copy; 2026 - ANDtrMedicalSafety - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div></footer>
     }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

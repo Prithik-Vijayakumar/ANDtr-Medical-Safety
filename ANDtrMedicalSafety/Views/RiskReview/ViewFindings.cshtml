@@ -1,0 +1,135 @@
+@using ANDtrMedicalSafety.Models
+
+@{
+    ViewData["Title"] = "Saved Risk Review Findings";
+
+    var review = ViewBag.Review as RiskReview;
+
+    var findings = ViewBag.Findings as List<Finding>
+        ?? new List<Finding>();
+
+    var notices = ViewBag.Notices as List<SafetyNotice>
+        ?? new List<SafetyNotice>();
+
+    var comments = ViewBag.Comments as List<Comment>
+        ?? new List<Comment>();
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page">
+
+    <div class="rr-breadcrumb">
+        Risk Management / Saved Reviews / Findings
+    </div>
+
+    <h2 class="rr-heading">Saved Risk Review Findings</h2>
+
+    <p class="rr-subtitle">
+        View previously saved safety notices and analysis comments.
+    </p>
+
+    <div class="rr-panel">
+
+        @if (review != null)
+        {
+            <h4 class="rr-section-heading">
+                @review.ReviewTitle
+            </h4>
+
+            <p>Review ID: @review.ReviewID</p>
+
+            <p>
+                Saved Date:
+                @review.ReviewDate.ToString("dd MMM yyyy")
+            </p>
+
+            <p>
+                Status:
+                <span class="badge bg-success">
+                    @review.ReviewStatus
+                </span>
+            </p>
+        }
+
+        <p>Total findings: @findings.Count</p>
+
+        @foreach (var finding in findings)
+        {
+            var notice = notices.FirstOrDefault(
+                n => n.NoticeID == finding.NoticeID);
+
+            var findingComments = comments
+                .Where(c => c.FindingID == finding.FindingID)
+                .ToList();
+
+            <div class="border rounded p-3 mb-3">
+
+                @if (notice != null)
+                {
+                    <h5 class="rr-notice-title">
+                        @notice.Title
+                    </h5>
+
+                    <div class="rr-notice-meta">
+                        Device: @notice.DeviceName
+                        <br />
+                        Manufacturer: @notice.Manufacturer
+                        <br />
+                        Published:
+                        @notice.NoticeDate.ToString("dd MMM yyyy")
+                        <br />
+                        Recall Type: @notice.RecallType
+                    </div>
+                }
+
+                <hr />
+
+                <strong>Finding Details</strong>
+
+                <p class="mt-2">
+                    @finding.FindingDetails
+                </p>
+
+                <strong>Employee Analysis</strong>
+
+                <div class="bg-light rounded p-3 mt-2">
+
+                    @if (findingComments.Any())
+                    {
+                        @foreach (var comment in findingComments)
+                        {
+                        <p class="mb-0" style="white-space: pre-wrap;">@comment.CommentText</p>  
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            No comment added.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+        }
+        @if (review != null && findings.Any())
+        {
+            <a asp-controller="ShareFindings"
+               asp-action="Index"
+               asp-route-reviewId="@review.ReviewID"
+               class="btn btn-primary mt-3">
+                Share Findings
+            </a>
+        }
+        <a asp-controller="RiskReview"
+           asp-action="SavedReviews"
+           class="btn btn-outline-secondary mt-3">
+            Back to Saved Reviews
+        </a>
+
+    </div>
+
+</div>

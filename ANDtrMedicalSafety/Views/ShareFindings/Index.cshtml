@@ -1,0 +1,166 @@
+﻿@model ANDtrMedicalSafety.ViewModels.ShareFindingsViewModel
+
+@{
+    ViewData["Title"] = "Share Findings";
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page">
+
+    
+
+    <h2 class="rr-heading">Share Findings</h2>
+
+    <p class="rr-subtitle">
+        Select risk review findings to share with a customer.
+    </p>
+
+    <div class="rr-panel">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <h4 class="rr-section-heading">
+            @Model.ReviewTitle
+        </h4>
+
+        
+
+        <form asp-controller="ShareFindings"
+              asp-action="Share"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="reviewId"
+                   value="@Model.ReviewID" />
+
+            <div class="mb-4">
+
+                <label for="customerId" class="form-label">
+                    <strong>Select Customer</strong>
+                </label>
+
+                <select id="customerId"
+                        name="customerId"
+                        class="form-select"
+                        required>
+
+                    <option value="">
+                        -- Select a Customer --
+                    </option>
+
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <option value="@customer.UserID">
+                            @customer.FullName (@customer.Email)
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <h5>Select Findings</h5>
+
+            <p class="text-muted">
+                Choose the findings you want to share.
+            </p>
+
+            @if (!Model.Findings.Any())
+            {
+                <div class="alert alert-warning">
+                    No findings are available to share.
+                </div>
+            }
+
+            @foreach (var finding in Model.Findings)
+            {
+                var notice = Model.Notices.FirstOrDefault(
+                    n => n.NoticeID == finding.NoticeID);
+
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="form-check">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="selectedFindingIds"
+                               value="@finding.FindingID"
+                               id="finding_@finding.FindingID" />
+
+                        <label class="form-check-label"
+                               for="finding_@finding.FindingID">
+
+                            <strong>
+                                @(notice?.Title ?? "Risk Review Finding")
+                            </strong>
+
+                        </label>
+
+                    </div>
+
+                    @if (notice != null)
+                    {
+                        <p class="text-muted mt-2">
+                            Device: @notice.DeviceName
+                            <br />
+                            Manufacturer: @notice.Manufacturer
+                        </p>
+                    }
+
+                    <p class="mt-2">
+                        @finding.FindingDetails
+                    </p>
+
+                </div>
+            }
+
+            <div class="mt-4">
+
+                @if (Model.Findings.Any() && Model.Customers.Any())
+                {
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Share Selected Findings
+                    </button>
+                }
+                else
+                {
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled>
+                        Share Selected Findings
+                    </button>
+                }
+
+                <a asp-controller="RiskReview"
+                   asp-action="SavedReviews"
+                   class="btn btn-outline-secondary">
+
+                    Back to Saved Reviews
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

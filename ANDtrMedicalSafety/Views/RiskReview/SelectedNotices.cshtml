@@ -1,0 +1,136 @@
+﻿@model IEnumerable<ANDtrMedicalSafety.Models.SafetyNotice>
+
+@{
+    ViewData["Title"] = "Add Analysis Comments";
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page">
+
+    <div class="rr-breadcrumb">
+        Risk Management / New Risk Review
+    </div>
+
+    <h2 class="rr-heading">Add Analysis Comments</h2>
+
+    <p class="rr-subtitle">
+        Document your analysis for the selected
+        medical device safety notices.
+    </p>
+
+    <div class="rr-steps">
+
+        <div class="rr-step">
+            <span class="rr-step-number">✓</span>
+            Select Notices
+        </div>
+
+        <div class="rr-step-line"></div>
+
+        <div class="rr-step active" aria-current="step">
+            <span class="rr-step-number">2</span>
+            Add Comments
+        </div>
+
+        <div class="rr-step-line"></div>
+
+        <div class="rr-step">
+            <span class="rr-step-number">3</span>
+            Save Review
+        </div>
+
+    </div>
+
+    <div class="rr-panel">
+
+        <div class="alert alert-success">
+            Safety notices selected successfully.
+        </div>
+
+        <h4 class="rr-section-heading">
+            Risk Review: @ViewBag.ReviewTitle
+        </h4>
+
+        <p>Total selected notices: @Model.Count()</p>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                No safety notices have been selected.
+            </div>
+        }
+        else
+        {
+            <form asp-controller="RiskReview"
+                  asp-action="AddComments"
+                  method="post">
+
+                <input type="hidden"
+                       name="reviewTitle"
+                       value="@ViewBag.ReviewTitle" />
+
+                @foreach (var notice in Model)
+                {
+                    <div class="rr-comment-card">
+
+                        <input type="hidden"
+                               name="selectedNoticeIds"
+                               value="@notice.NoticeID" />
+
+                        <div class="rr-notice-title">
+                            @notice.Title
+                        </div>
+
+                        <div class="rr-notice-meta">
+                            Device: @notice.DeviceName
+                            <br />
+                            Manufacturer: @notice.Manufacturer
+                            <br />
+                            Published:
+                            @notice.NoticeDate.ToString("dd MMM yyyy")
+                        </div>
+
+                        <p class="mt-3">
+                            @notice.Description
+                        </p>
+
+                        <label class="rr-label"
+                               for="comment-@notice.NoticeID">
+                            Analysis Comment
+                        </label>
+
+                        <textarea
+                            id="comment-@notice.NoticeID"
+                            name="comments[@notice.NoticeID]"
+                            class="rr-input"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="Enter your analysis of this safety notice..."></textarea>
+
+                    </div>
+                }
+
+                <div class="rr-actions">
+
+                    <button type="submit"
+                            class="rr-btn-primary">
+                        Continue to Review &rarr;
+                    </button>
+
+                </div>
+
+            </form>
+        }
+
+        <a asp-controller="RiskReview"
+           asp-action="SelectNotices"
+           class="btn btn-outline-secondary mt-3">
+            Back to Select Notices
+        </a>
+
+    </div>
+
+</div>

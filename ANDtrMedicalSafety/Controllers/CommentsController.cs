@@ -1,15 +1,10 @@
-
+using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-using ANDtrMedicalSafety.ViewModels;
-﻿using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
+using ANDtrMedicalSafety.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-
 
 namespace ANDtrMedicalSafety.Controllers
 {
@@ -21,129 +16,118 @@ namespace ANDtrMedicalSafety.Controllers
         {
             _context = context;
         }
-        
+
         [HttpGet]
+        [Authorize(Roles = "Employee")]
         public async Task<IActionResult> ReviewComments()
-
-        private async Task<List<Finding>> GetSharedFindingsAsync(int customerId)
         {
-            var findings = await _context.Findings
-                .Where(f => _context.SharedFindings
-                    .Any(sf => sf.FindingID == f.FindingID
-                        && sf.CustomerID == customerId))
-                .ToListAsync();
-
-            return findings;
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> SharedFindings()
-        {
-            if (User.Identity?.IsAuthenticated != true)
-            {
-                return Unauthorized();
-            }
-
-            if (!User.IsInRole("Customer"))
-            {
-                return StatusCode(403);
-            }
-
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (!int.TryParse(userId, out int customerId))
+            if (!int.TryParse(userId, out var employeeId))
             {
-                return Unauthorized();
-            }
-
-            var findings = await GetSharedFindingsAsync(customerId);
-
-            return View(findings);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddComment(
-            int findingId, string commentText)
-        {
-            if (User.Identity?.IsAuthenticated != true)
-            {
-                return Unauthorized();
-            }
-
-            if (!User.IsInRole("Employee"))
-            {
-                return StatusCode(403);
-            }
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (!int.TryParse(userId, out int employeeId))
-            {
-                return Unauthorized();
+                return Forbid();
             }
 
             var comments = await (
-                from c in _context.Comments
-                join u in _context.Users
-                    on c.UserID equals u.UserID
-                join f in _context.Findings
-                    on c.FindingID equals f.FindingID
-                join r in _context.RiskReviews
-                    on f.ReviewID equals r.ReviewID
-                where r.EmployeeID == employeeId
-                    && _context.SharedFindings.Any(sf =>
-                        sf.FindingID == c.FindingID
-                        && sf.CustomerID == c.UserID)
-                orderby c.CommentDate descending
+                from comment in _context.Comments
+                join customer in _context.Users
+                    on comment.UserID equals customer.UserID
+                join role in _context.Roles
+                    on customer.RoleID equals role.RoleID
+                join finding in _context.Findings
+                    on comment.FindingID equals finding.FindingID
+                join review in _context.RiskReviews
+                    on finding.ReviewID equals review.ReviewID
+                where review.EmployeeID == employeeId
+                    && role.RoleName == "Customer"
+                    && _context.SharedFindings.Any(shared =>
+                        shared.FindingID == finding.FindingID
+                        && shared.CustomerID == customer.UserID)
+                orderby comment.CommentDate descending
                 select new CustomerCommentViewModel
                 {
-                    CommentID = c.CommentID,
-                    FindingID = f.FindingID,
-                    ReviewID = r.ReviewID,
-                    CustomerName = u.FullName,
-                    ReviewTitle = r.ReviewTitle,
-                    FindingDetails = f.FindingDetails,
-                    CommentText = c.CommentText,
-                    CommentDate = c.CommentDate
+                    CommentID = comment.CommentID,
+                    FindingID = finding.FindingID,
+                    ReviewID = review.ReviewID,
+                    CustomerName = customer.FullName,
+                    ReviewTitle = review.ReviewTitle,
+                    FindingDetails = finding.FindingDetails,
+                    CommentText = comment.CommentText,
+                    CommentDate = comment.CommentDate
                 }
             ).ToListAsync();
 
             return View(comments);
         }
-    }
-}
-            var isShared = await _context.SharedFindings
-                .AnyAsync(sf => sf.FindingID == findingId
-                    && sf.CustomerID == customerId);
 
-            if (!isShared)
+        [HttpGet]
+        [Authorize(Roles = "Customer")]
+        public async Task<IActionResult> SharedFindings()
+        {
+            if (!TryGetCurrentUserId(out var customerId))
             {
-                return StatusCode(403);
+                return Forbid();
             }
 
-            if (string.IsNullOrWhiteSpace(commentText))
+            var findings = await _context.Findings
+                .Where(finding => _context.SharedFindings.Any(shared =>
+                    shared.FindingID == finding.FindingID
+                    && shared.CustomerID == customerId))
+                .OrderByDescending(finding => finding.CreatedDate)
+                .ToListAsync();
+
+            return View(findings);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(int findingId, string commentText)
+        {
+            if (!TryGetCurrentUserId(out var customerId))
             {
-                return BadRequest("Please enter a comment.");
+                return Forbid();
             }
 
-            var comment = new Comment
+            var isSharedWithCustomer = await _context.SharedFindings.AnyAsync(shared =>
+                shared.FindingID == findingId
+                && shared.CustomerID == customerId);
+
+            if (!isSharedWithCustomer)
+            {
+                return NotFound();
+            }
+
+            var normalizedComment = commentText?.Trim();
+            if (string.IsNullOrWhiteSpace(normalizedComment))
+            {
+                TempData["ErrorMessage"] = "Please enter a comment.";
+                return RedirectToAction(nameof(SharedFindings));
+            }
+
+            if (normalizedComment.Length > 2000)
+            {
+                TempData["ErrorMessage"] = "Comments cannot exceed 2000 characters.";
+                return RedirectToAction(nameof(SharedFindings));
+            }
+
+            _context.Comments.Add(new Comment
             {
                 FindingID = findingId,
                 UserID = customerId,
-                CommentText = commentText.Trim(),
+                CommentText = normalizedComment,
                 CommentDate = DateTime.UtcNow
-            };
-
-            _context.Comments.Add(comment);
+            });
 
             await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] =
-                "Comment submitted successfully.";
+            TempData["SuccessMessage"] = "Comment submitted successfully.";
 
             return RedirectToAction(nameof(SharedFindings));
         }
-  
+
+        private bool TryGetCurrentUserId(out int userId)
+        {
+            var claimValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return int.TryParse(claimValue, out userId);
+        }
     }
 }

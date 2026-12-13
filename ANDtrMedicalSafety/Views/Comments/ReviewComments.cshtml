@@ -1,0 +1,49 @@
+﻿@model IEnumerable<ANDtrMedicalSafety.ViewModels.CustomerCommentViewModel>
+
+@{
+    ViewData["Title"] = "Review Customer Comments";
+}
+
+<h2>Review Customer Comments</h2>
+
+<p>Review customer feedback related to risk reviews.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No customer comments available.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Risk Review</th>
+                    <th>Finding Details</th>
+                    <th>Customer Comment</th>
+                    <th>Comment Date (UTC)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var comment in Model)
+                {
+                    <tr>
+                        <td>@comment.CustomerName</td>
+                        <td>@comment.ReviewTitle</td>
+                        <td>@comment.FindingDetails</td>
+                        <td>@comment.CommentText</td>
+                        <td>
+                            @comment.CommentDate.ToString("yyyy-MM-dd HH:mm")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+}

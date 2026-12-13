@@ -1,39 +1,55 @@
 @model ANDtrMedicalSafety.Models.User
+
 @{
     ViewData["Title"] = "Edit User";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <h2 class="mb-3">Edit User</h2>
-        <div class="card">
-            <div class="card-body">
-                <form asp-action="Edit" method="post">
-                    <input type="hidden" asp-for="UserID" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label">Full Name</label>
-                        <input asp-for="FullName" class="form-control" required />
-                        <span asp-validation-for="FullName" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label">Email Address</label>
-                        <input asp-for="Email" type="email" class="form-control" required />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label for="newPassword" class="form-label">New Password (leave blank to keep current)</label>
-                        <input type="password" id="newPassword" name="newPassword" class="form-control" />
-                    </div>
-                    <div class="mb-3">
-                        <label asp-for="RoleID" class="form-label">Role</label>
-                        <select asp-for="RoleID" asp-items="ViewBag.Roles" class="form-select"></select>
-                        <span asp-validation-for="RoleID" class="text-danger"></span>
-                    </div>
-                    <button type="submit" class="btn btn-dark">Save User</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-                </form>
-            </div>
-        </div>
+<div class="user-form-page">
+    <div class="user-form-heading">
+        <p class="users-eyebrow">Administration</p>
+        <h1>Edit User</h1>
+        <p class="users-description">Update this account’s details, access role, or password.</p>
     </div>
+
+    <section class="user-form-card" aria-label="Edit user details">
+        <form asp-action="Edit" asp-route-id="@Model.UserID" method="post">
+            <input type="hidden" asp-for="UserID" />
+            <div asp-validation-summary="ModelOnly" class="user-form-validation" role="alert"></div>
+
+            <div class="user-form-field">
+                <label asp-for="FullName" class="form-label">Full Name</label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="user-form-field">
+                <label asp-for="Email" class="form-label">Email Address</label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="user-form-field">
+                <label asp-for="RoleID" class="form-label">Role</label>
+                <select asp-for="RoleID" asp-items="ViewBag.Roles" class="form-select">
+                    <option value="">Select Role</option>
+                </select>
+                <span asp-validation-for="RoleID" class="text-danger"></span>
+            </div>
+
+            <div class="user-form-field">
+                <label for="newPassword" class="form-label">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" class="form-control" autocomplete="new-password" />
+                <div class="user-form-help">Leave blank to keep the current password.</div>
+            </div>
+
+            <div class="user-form-actions">
+                <button type="submit" class="btn users-add-button">Save Changes</button>
+                <a asp-action="Index" class="btn users-cancel-button">Cancel</a>
+            </div>
+        </form>
+    </section>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

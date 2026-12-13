@@ -13,7 +13,7 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isLoginPage = controller == "Account" && action == "Login";
-    var isUsersPage = controller == "Users" && action == "Index";
+    var isUsersPage = controller == "Users";
 }
 <body class="@(isLoginPage ? "login-layout" : isUsersPage ? "admin-layout" : "app-layout")">
     @if (isUsersPage)

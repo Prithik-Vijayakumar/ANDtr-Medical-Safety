@@ -1,6 +1,51 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="privacy-page">
+    <section class="privacy-hero">
+        <div class="privacy-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M24 4 41 10v12c0 11-7.3 18.8-17 23C14.3 40.8 7 33 7 22V10l17-6Z" /><path d="M18 24l4 4 9-10" /></svg>
+        </div>
+        <div>
+            <p class="dashboard-eyebrow">ANDtr Medical Device Safety</p>
+            <h1>Privacy</h1>
+            <p class="privacy-intro">An overview of the information this project uses and how it is presented within the application.</p>
+        </div>
+    </section>
+
+    <section class="privacy-section" aria-labelledby="privacy-details-title">
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="dashboard-eyebrow">Information and access</p>
+                <h2 id="privacy-details-title">How the platform handles information</h2>
+            </div>
+            <p>These details describe the current project workflows.</p>
+        </div>
+
+        <div class="privacy-card-grid">
+            <article class="privacy-card">
+                <span class="privacy-card-number">01</span>
+                <h3>Account information</h3>
+                <p>User accounts include a name, email address, password hash, and assigned role. The role is used to determine which parts of the application are available.</p>
+            </article>
+
+            <article class="privacy-card">
+                <span class="privacy-card-number">02</span>
+                <h3>Safety review information</h3>
+                <p>Risk reviews can contain selected safety notices, findings, and employee analysis comments so the review can be saved and revisited.</p>
+            </article>
+
+            <article class="privacy-card">
+                <span class="privacy-card-number">03</span>
+                <h3>Shared findings and comments</h3>
+                <p>Employees can share selected findings with customer accounts. Customers can view findings shared with them and submit comments through the application.</p>
+            </article>
+        </div>
+    </section>
+
+    <aside class="privacy-access-note">
+        <span class="privacy-access-mark" aria-hidden="true">i</span>
+        <p><strong>Access is role-based.</strong> The application uses Administrator, Employee, and Customer roles to present the features associated with each account.</p>
+    </aside>
+</div>

@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.ViewModels;
 using Microsoft.AspNetCore.Authentication;
@@ -22,10 +22,11 @@ namespace ANDtrMedicalSafety.Controllers
         [AllowAnonymous]
         public IActionResult Login()
         {
-            if (User.Identity != null && User.Identity.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated == true)
             {
                 return RedirectToAction("Index", "Home");
             }
+
             return View(new LoginViewModel());
         }
 
@@ -39,11 +40,12 @@ namespace ANDtrMedicalSafety.Controllers
                 return View(model);
             }
 
-            string hashedInput = ApplicationDbContext.HashPassword(model.Password);
-            string normalizedEmail = model.Email.Trim().ToLower();
+            var hashedPassword = ApplicationDbContext.HashPassword(model.Password);
+            var normalizedEmail = model.Email.Trim().ToLower();
 
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail && u.PasswordHash == hashedInput);
+            var user = await _context.Users.FirstOrDefaultAsync(user =>
+                user.Email.ToLower() == normalizedEmail &&
+                user.PasswordHash == hashedPassword);
 
             if (user == null)
             {
@@ -51,26 +53,28 @@ namespace ANDtrMedicalSafety.Controllers
                 return View(model);
             }
 
-            string roleName = await _context.Roles
-                .Where(r => r.RoleID == user.RoleID)
-                .Select(r => r.RoleName)
+            var roleName = await _context.Roles
+                .Where(role => role.RoleID == user.RoleID)
+                .Select(role => role.RoleName)
                 .FirstOrDefaultAsync() ?? "Customer";
 
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
-                new Claim(ClaimTypes.Name, user.FullName),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, roleName)
+                new(ClaimTypes.NameIdentifier, user.UserID.ToString()),
+                new(ClaimTypes.Name, user.FullName),
+                new(ClaimTypes.Email, user.Email),
+                new(ClaimTypes.Role, roleName)
             };
 
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var identity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme);
 
             if (HttpContext != null)
             {
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
-                    new ClaimsPrincipal(claimsIdentity));
+                    new ClaimsPrincipal(identity));
             }
 
             return RedirectToAction("Index", "Home");
@@ -82,8 +86,10 @@ namespace ANDtrMedicalSafety.Controllers
         {
             if (HttpContext != null)
             {
-                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                await HttpContext.SignOutAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme);
             }
+
             return RedirectToAction(nameof(Login));
         }
     }

@@ -1,4 +1,4 @@
-﻿using ANDtrMedicalSafety.Data;
+using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -273,6 +273,88 @@ public async Task<IActionResult> ViewFindings(int id)
     return View();
 }
 
+        // US15 - Generate a downloadable CSV report for a saved risk review
+        [HttpGet]
+        public async Task<IActionResult> GenerateReport(int id)
+        {
+            if (!TryGetCurrentEmployeeId(out var employeeId))
+            {
+                return Forbid();
+            }
+
+            var review = await _context.RiskReviews
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.ReviewID == id
+                    && r.EmployeeID == employeeId
+                    && r.ReviewStatus == "Saved");
+
+            if (review == null)
+            {
+                return NotFound();
+            }
+
+            var rows = await (
+                from finding in _context.Findings.AsNoTracking()
+                join notice in _context.SafetyNotices.AsNoTracking()
+                    on finding.NoticeID equals notice.NoticeID
+                where finding.ReviewID == review.ReviewID
+                orderby finding.FindingID
+                select new
+                {
+                    Finding = finding,
+                    Notice = notice
+                }
+            ).ToListAsync();
+
+            var findingIds = rows.Select(row => row.Finding.FindingID).ToList();
+            var employeeComments = await _context.Comments
+                .AsNoTracking()
+                .Where(comment => findingIds.Contains(comment.FindingID)
+                    && comment.UserID == employeeId)
+                .OrderBy(comment => comment.CommentDate)
+                .ToListAsync();
+
+            var csv = new System.Text.StringBuilder();
+            csv.AppendLine("Risk Review Report");
+            csv.AppendLine($"Review Title,{EscapeCsv(review.ReviewTitle)}");
+            csv.AppendLine($"Review ID,{review.ReviewID}");
+            csv.AppendLine($"Saved Date,{EscapeCsv(review.ReviewDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture))}");
+            csv.AppendLine($"Status,{EscapeCsv(review.ReviewStatus)}");
+            csv.AppendLine($"Finding Count,{rows.Count}");
+            csv.AppendLine();
+            csv.AppendLine("Finding ID,Notice Title,Device,Manufacturer,Published Date,Recall Type,Finding Details,Employee Analysis");
+
+            foreach (var row in rows)
+            {
+                var analysis = string.Join(" | ", employeeComments
+                    .Where(comment => comment.FindingID == row.Finding.FindingID)
+                    .Select(comment => comment.CommentText));
+
+                csv.AppendLine(string.Join(",", new[]
+                {
+                    row.Finding.FindingID.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    EscapeCsv(row.Notice.Title),
+                    EscapeCsv(row.Notice.DeviceName),
+                    EscapeCsv(row.Notice.Manufacturer),
+                    EscapeCsv(row.Notice.NoticeDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)),
+                    EscapeCsv(row.Notice.RecallType),
+                    EscapeCsv(row.Finding.FindingDetails),
+                    EscapeCsv(analysis)
+                }));
+            }
+
+            var fileName = $"risk-review-{review.ReviewID}-report.csv";
+            var bytes = System.Text.Encoding.UTF8.GetPreamble()
+                .Concat(System.Text.Encoding.UTF8.GetBytes(csv.ToString()))
+                .ToArray();
+            return File(bytes, "text/csv; charset=utf-8", fileName);
+        }
+
+        private static string EscapeCsv(string? value)
+        {
+            var escaped = (value ?? string.Empty).Replace("\"", "\"\"");
+            return $"\"{escaped}\"";
+        }
         private bool TryGetCurrentEmployeeId(out int employeeId)
         {
             return int.TryParse(

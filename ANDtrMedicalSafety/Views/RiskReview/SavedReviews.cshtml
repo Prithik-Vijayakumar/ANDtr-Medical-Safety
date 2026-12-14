@@ -56,6 +56,12 @@
                         </span>
                     </p>
 <a asp-controller="RiskReview"
+   asp-action="GenerateReport"
+   asp-route-id="@review.ReviewID"
+   class="btn btn-success me-2">
+    Download Report (CSV)
+</a>
+<a asp-controller="RiskReview"
    asp-action="ViewFindings"
    asp-route-id="@review.ReviewID"
    class="btn btn-outline-primary">
@@ -66,7 +72,8 @@
             }
         }
 
-        <a asp-controller="RiskReview"
+
+<a asp-controller="RiskReview"
            asp-action="SelectNotices"
            class="btn btn-primary mt-3">
             Create New Risk Review

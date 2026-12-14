@@ -115,6 +115,15 @@
 
             </div>
         }
+        @if (review != null)
+        {
+            <a asp-controller="RiskReview"
+               asp-action="GenerateReport"
+               asp-route-id="@review.ReviewID"
+               class="btn btn-success mt-3">
+                Download Risk Review Report (CSV)
+            </a>
+        }
         @if (review != null && findings.Any())
         {
             <a asp-controller="ShareFindings"

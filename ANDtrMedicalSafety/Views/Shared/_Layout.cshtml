@@ -13,9 +13,59 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isLoginPage = controller == "Account" && action == "Login";
+    var isUsersPage = controller == "Users";
+    var isDashboardPage = controller == "Home" && action == "Index";
+    var isPrivacyPage = controller == "Home" && action == "Privacy";
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage;
 }
-<body class="@(isLoginPage ? "login-layout" : "app-layout")">
-    @if (!isLoginPage)
+<body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
+    @if (isAdminShellPage)
+    {
+        <header class="admin-topbar">
+            <a class="admin-wordmark" asp-controller="Home" asp-action="Index">ANDtr</a>
+            <div class="admin-account">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="admin-role-label">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="admin-logout">Logout</button></form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="admin-logout">Sign in</a>
+                }
+            </div>
+        </header>
+        <div class="admin-shell">
+            <aside class="admin-sidebar" aria-label="Main navigation">
+                <a asp-controller="Home" asp-action="Index" class="admin-nav-link @(isDashboardPage ? "active" : "")" aria-current="@(isDashboardPage ? "page" : null)">Dashboard</a>
+                @if (User.IsInRole("Administrator"))
+                {
+                    <a asp-controller="Users" asp-action="Index" class="admin-nav-link @(isUsersPage ? "active" : "")" aria-current="@(isUsersPage ? "page" : null)">User Management</a>
+                }
+                @if (User.IsInRole("Employee"))
+                {
+                    <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link">New Risk Review</a>
+                    <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link">Saved Reviews</a>
+                    <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link">Customer Feedback</a>
+                }
+                @if (User.IsInRole("Customer"))
+                {
+                    <a asp-controller="SharedFindings" asp-action="Index" class="admin-nav-link">Shared Findings</a>
+                    <a asp-controller="EmployeeComments" asp-action="Index" class="admin-nav-link">Employee Comments</a>
+                    <a asp-controller="Comments" asp-action="SharedFindings" class="admin-nav-link">Comment on Findings</a>
+                }
+                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link @(isPrivacyPage ? "active" : "")" aria-current="@(isPrivacyPage ? "page" : null)">Privacy</a>
+            </aside>
+            <main role="main" class="admin-main">@RenderBody()</main>
+        </div>
+        <footer class="admin-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
+    }
+    else if (isLoginPage)
+    {
+        <div class="login-content"><main role="main">@RenderBody()</main></div>
+        <footer class="login-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
+    }
+    else
     {
         <header>
             <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
@@ -48,13 +98,9 @@
                         <ul class="navbar-nav">
                             @if (User.Identity?.IsAuthenticated == true)
                             {
-                                <li class="nav-item d-flex align-items-center me-3">
-                                    <span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
-                                </li>
+                                <li class="nav-item d-flex align-items-center me-3"><span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span></li>
                                 <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
-                                    </form>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline"><button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button></form>
                                 </li>
                             }
                             else
@@ -66,21 +112,8 @@
                 </div>
             </nav>
         </header>
-    }
-
-    <div class="@(isLoginPage ? "login-content" : "container")">
-        <main role="main" class="@(isLoginPage ? string.Empty : "pb-3")">@RenderBody()</main>
-    </div>
-
-    @if (isLoginPage)
-    {
-        <footer class="login-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
-    }
-    else
-    {
-        <footer class="border-top footer text-muted">
-            <div class="container">&copy; 2026 - ANDtrMedicalSafety - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div>
-        </footer>
+        <div class="container"><main role="main" class="pb-3">@RenderBody()</main></div>
+        <footer class="border-top footer text-muted"><div class="container">&copy; 2026 - ANDtrMedicalSafety - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div></footer>
     }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

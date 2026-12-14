@@ -49,7 +49,12 @@ namespace ANDtrMedicalSafety.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewBag.Roles = new SelectList(await _context.Roles.ToListAsync(), "RoleID", "RoleName");
+            var roles = await _context.Roles.ToListAsync();
+            ViewBag.Roles = new SelectList(
+                roles,
+                nameof(Role.RoleID),
+                nameof(Role.RoleName));
+
             return View(new User());
         }
 
@@ -61,7 +66,9 @@ namespace ANDtrMedicalSafety.Controllers
 
             if (string.IsNullOrWhiteSpace(plainPassword) || plainPassword.Length < 6)
             {
-                ModelState.AddModelError("plainPassword", "Password must be at least 6 characters long.");
+                ModelState.AddModelError(
+                    "plainPassword",
+                    "Password must be at least 6 characters long.");
             }
 
             if (user.RoleID <= 0)
@@ -69,16 +76,26 @@ namespace ANDtrMedicalSafety.Controllers
                 ModelState.AddModelError("RoleID", "Please select a valid role.");
             }
 
-            string normalizedEmail = (user.Email ?? string.Empty).Trim();
-            bool emailExists = await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail.ToLower());
+            var normalizedEmail = (user.Email ?? string.Empty).Trim();
+            var emailExists = await _context.Users.AnyAsync(existingUser =>
+                existingUser.Email.ToLower() == normalizedEmail.ToLower());
+
             if (emailExists)
             {
-                ModelState.AddModelError("Email", "A user with this email address already exists.");
+                ModelState.AddModelError(
+                    "Email",
+                    "A user with this email address already exists.");
             }
 
             if (!ModelState.IsValid)
             {
-                ViewBag.Roles = new SelectList(await _context.Roles.ToListAsync(), "RoleID", "RoleName", user.RoleID);
+                var roles = await _context.Roles.ToListAsync();
+                ViewBag.Roles = new SelectList(
+                    roles,
+                    nameof(Role.RoleID),
+                    nameof(Role.RoleName),
+                    user.RoleID);
+
                 return View(user);
             }
 
@@ -102,7 +119,13 @@ namespace ANDtrMedicalSafety.Controllers
                 return NotFound();
             }
 
-            ViewBag.Roles = new SelectList(await _context.Roles.ToListAsync(), "RoleID", "RoleName", user.RoleID);
+            var roles = await _context.Roles.ToListAsync();
+            ViewBag.Roles = new SelectList(
+                roles,
+                nameof(Role.RoleID),
+                nameof(Role.RoleName),
+                user.RoleID);
+
             return View(user);
         }
 
@@ -128,17 +151,26 @@ namespace ANDtrMedicalSafety.Controllers
                 ModelState.AddModelError("RoleID", "Please select a valid role.");
             }
 
-            string normalizedEmail = (updatedUser.Email ?? string.Empty).Trim();
-            bool duplicateEmail = await _context.Users.AnyAsync(u =>
-                u.Email.ToLower() == normalizedEmail.ToLower() && u.UserID != id);
+            var normalizedEmail = (updatedUser.Email ?? string.Empty).Trim();
+            var duplicateEmail = await _context.Users.AnyAsync(user =>
+                user.Email.ToLower() == normalizedEmail.ToLower() && user.UserID != id);
+
             if (duplicateEmail)
             {
-                ModelState.AddModelError("Email", "Another account already uses this email address.");
+                ModelState.AddModelError(
+                    "Email",
+                    "Another account already uses this email address.");
             }
 
             if (!ModelState.IsValid)
             {
-                ViewBag.Roles = new SelectList(await _context.Roles.ToListAsync(), "RoleID", "RoleName", updatedUser.RoleID);
+                var roles = await _context.Roles.ToListAsync();
+                ViewBag.Roles = new SelectList(
+                    roles,
+                    nameof(Role.RoleID),
+                    nameof(Role.RoleName),
+                    updatedUser.RoleID);
+
                 return View(updatedUser);
             }
 

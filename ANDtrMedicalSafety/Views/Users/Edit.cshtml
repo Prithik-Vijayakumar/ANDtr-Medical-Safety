@@ -1,4 +1,4 @@
-@model ANDtrMedicalSafety.Models.User
+﻿@model ANDtrMedicalSafety.Models.User
 
 @{
     ViewData["Title"] = "Edit User";
@@ -8,7 +8,7 @@
     <div class="user-form-heading">
         <p class="users-eyebrow">Administration</p>
         <h1>Edit User</h1>
-        <p class="users-description">Update this account’s details, access role, or password.</p>
+        <p class="users-description">Update this account's details, access role, or password.</p>
     </div>
 
     <section class="user-form-card" aria-label="Edit user details">
@@ -24,7 +24,10 @@
 
             <div class="user-form-field">
                 <label asp-for="Email" class="form-label">Email Address</label>
-                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <input asp-for="Email"
+                       class="form-control"
+                       type="email"
+                       autocomplete="email" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 
@@ -38,7 +41,11 @@
 
             <div class="user-form-field">
                 <label for="newPassword" class="form-label">New Password</label>
-                <input type="password" id="newPassword" name="newPassword" class="form-control" autocomplete="new-password" />
+                <input type="password"
+                       id="newPassword"
+                       name="newPassword"
+                       class="form-control"
+                       autocomplete="new-password" />
                 <div class="user-form-help">Leave blank to keep the current password.</div>
             </div>
 

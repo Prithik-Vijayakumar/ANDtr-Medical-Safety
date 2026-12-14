@@ -41,6 +41,7 @@ using (var scope = app.Services.CreateScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     dbContext.Database.Migrate();
     ApplicationDbContext.SeedDefaultUsersAndRoles(dbContext);
+    ApplicationDbContext.SeedSafetyNotices(dbContext);
 }
 
 if (!app.Environment.IsDevelopment())

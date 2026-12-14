@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Add Analysis Comments";
+    var comments = ViewBag.Comments as Dictionary<int, string>
+        ?? new Dictionary<int, string>();
 }
 
 <link rel="stylesheet"
@@ -70,7 +72,7 @@
         else
         {
             <form asp-controller="RiskReview"
-                  asp-action="AddComments"
+                  asp-action="ReviewSummary"
                   method="post">
 
                 <input type="hidden"
@@ -79,6 +81,10 @@
 
                 @foreach (var notice in Model)
                 {
+                    var analysisComment = comments.TryGetValue(notice.NoticeID, out var text)
+                        ? text
+                        : string.Empty;
+
                     <article class="rr-comment-card">
 
                         <input type="hidden"
@@ -113,12 +119,18 @@
                             class="rr-input"
                             rows="4"
                             maxlength="2000"
-                            placeholder="Enter your analysis of this safety notice..."></textarea>
+                            placeholder="Enter your analysis of this safety notice...">@analysisComment</textarea>
 
                     </article>
                 }
 
                 <div class="rr-actions">
+
+                    <a asp-controller="RiskReview"
+                       asp-action="SelectNotices"
+                       class="comments-back-link">
+                        Back to Select Notices
+                    </a>
 
                     <button type="submit"
                             class="rr-btn-primary">
@@ -129,12 +141,6 @@
 
             </form>
         }
-
-        <a asp-controller="RiskReview"
-           asp-action="SelectNotices"
-           class="comments-back-link">
-            Back to Select Notices
-        </a>
 
     </div>
 

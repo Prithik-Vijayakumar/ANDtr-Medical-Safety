@@ -205,10 +205,15 @@
 }
 
 .add-comments-page .rr-actions {
-    justify-content: flex-end;
+    justify-content: space-between;
     margin-top: 22px;
     padding-top: 18px;
     border-color: #e8ecf1;
+}
+
+.add-comments-page .rr-actions .comments-back-link {
+    align-self: center;
+    margin-top: 0;
 }
 
 .add-comments-page .rr-btn-primary {
@@ -259,6 +264,10 @@
 
     .add-comments-page .rr-actions {
         align-items: stretch;
+    }
+
+    .add-comments-page .rr-actions .comments-back-link {
+        align-self: flex-start;
     }
 
     .add-comments-page .rr-btn-primary {

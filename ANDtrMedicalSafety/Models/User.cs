@@ -11,5 +11,7 @@
         public string PasswordHash { get; set; } = string.Empty;
 
         public int RoleID { get; set; }
+
+        public bool IsActive { get; set; } = true;
     }
 }

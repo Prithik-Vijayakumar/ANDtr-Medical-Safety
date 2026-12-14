@@ -43,9 +43,11 @@ namespace ANDtrMedicalSafety.Controllers
             var hashedPassword = ApplicationDbContext.HashPassword(model.Password);
             var normalizedEmail = model.Email.Trim().ToLower();
 
-            var user = await _context.Users.FirstOrDefaultAsync(user =>
-                user.Email.ToLower() == normalizedEmail &&
-                user.PasswordHash == hashedPassword);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u =>
+                    u.Email.ToLower() == normalizedEmail &&
+                    u.PasswordHash == hashedInput &&
+                    u.IsActive);
 
             if (user == null)
             {

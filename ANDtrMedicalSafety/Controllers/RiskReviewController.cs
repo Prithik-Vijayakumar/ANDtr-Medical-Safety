@@ -1,10 +1,13 @@
 ﻿using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace ANDtrMedicalSafety.Controllers
 {
+    [Authorize(Roles = "Employee")]
     public class RiskReviewController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -146,20 +149,9 @@ public async Task<IActionResult> AddComments(
                         "Comments cannot exceed 2000 characters.");
                 }
             }
-// Temporary employee identification for local testing
-var employee = await _context.Users
-    .FirstOrDefaultAsync(u =>
-        u.Email == "test.employee@example.com");
-
-if (!HttpContext.RequestServices
-    .GetRequiredService<IWebHostEnvironment>().IsDevelopment())
+if (!TryGetCurrentEmployeeId(out var employeeId))
 {
-    return StatusCode(403);
-}
-
-if (employee == null)
-{
-    return BadRequest("Test employee account not found.");
+    return Forbid();
 }
 
 using var transaction =
@@ -170,7 +162,7 @@ var review = new RiskReview
 {
     ReviewTitle = reviewTitle.Trim(),
     ReviewDate = DateTime.Now,
-    EmployeeID = employee.UserID,
+    EmployeeID = employeeId,
     ReviewStatus = "Saved"
 };
 
@@ -198,7 +190,7 @@ foreach (var notice in selectedNotices)
         var comment = new Comment
         {
             FindingID = finding.FindingID,
-            UserID = employee.UserID,
+            UserID = employeeId,
             CommentText = text.Trim(),
             CommentDate = DateTime.Now
         };
@@ -220,13 +212,10 @@ return RedirectToAction("SelectNotices");
 [HttpGet]
 public async Task<IActionResult> SavedReviews()
 {
-    // Temporary employee ID for local testing only
-if (!HttpContext.RequestServices
-    .GetRequiredService<IWebHostEnvironment>().IsDevelopment())
-{
-    return StatusCode(403);
-}
-    int employeeId = 1;
+    if (!TryGetCurrentEmployeeId(out var employeeId))
+    {
+        return Forbid();
+    }
 
     var reviews = await _context.RiskReviews
         .Where(r => r.EmployeeID == employeeId
@@ -240,14 +229,10 @@ if (!HttpContext.RequestServices
 [HttpGet]
 public async Task<IActionResult> ViewFindings(int id)
 {
-    if (!HttpContext.RequestServices
-        .GetRequiredService<IWebHostEnvironment>().IsDevelopment())
+    if (!TryGetCurrentEmployeeId(out var employeeId))
     {
-        return StatusCode(403);
+        return Forbid();
     }
-
-    // Temporary employee ID for local testing only
-    int employeeId = 1;
 
     var review = await _context.RiskReviews
         .FirstOrDefaultAsync(r => r.ReviewID == id
@@ -287,5 +272,12 @@ public async Task<IActionResult> ViewFindings(int id)
 
     return View();
 }
+
+        private bool TryGetCurrentEmployeeId(out int employeeId)
+        {
+            return int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out employeeId);
+        }
     }
 }

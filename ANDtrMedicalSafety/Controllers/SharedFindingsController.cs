@@ -1,11 +1,13 @@
 ﻿using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace ANDtrMedicalSafety.Controllers
 {
+    [Authorize(Roles = "Customer")]
     public class SharedFindingsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -18,16 +20,6 @@ namespace ANDtrMedicalSafety.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            if (User.Identity?.IsAuthenticated != true)
-            {
-                return Unauthorized();
-            }
-
-            if (!User.IsInRole("Customer"))
-            {
-                return StatusCode(403);
-            }
-
             var userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
@@ -49,18 +41,54 @@ namespace ANDtrMedicalSafety.Controllers
 
                 orderby sf.SharedDate descending
 
-                select new SharedFindingViewModel
+                select new
                 {
-                    FindingID = f.FindingID,
+                    Finding = f,
                     NoticeTitle = n.Title,
                     DeviceName = n.DeviceName,
                     Manufacturer = n.Manufacturer,
-                    FindingDetails = f.FindingDetails,
                     SharedDate = sf.SharedDate
                 }
             ).ToListAsync();
 
-            return View(sharedFindings);
+            var findingIds = sharedFindings.Select(x => x.Finding.FindingID).ToList();
+            var employeeComments = await (
+                from comment in _context.Comments
+                join reviewFinding in _context.Findings on comment.FindingID equals reviewFinding.FindingID
+                join review in _context.RiskReviews on reviewFinding.ReviewID equals review.ReviewID
+                join employee in _context.Users on comment.UserID equals employee.UserID
+                join role in _context.Roles on employee.RoleID equals role.RoleID
+                where findingIds.Contains(comment.FindingID)
+                    && review.EmployeeID == comment.UserID
+                    && role.RoleName == "Employee"
+                orderby comment.CommentDate descending
+                select new
+                {
+                    comment.FindingID,
+                    Comment = new SharedFindingCommentViewModel
+                    {
+                        EmployeeName = employee.FullName,
+                        CommentText = comment.CommentText,
+                        CommentDate = comment.CommentDate
+                    }
+                }
+            ).ToListAsync();
+
+            var findings = sharedFindings.Select(x => new SharedFindingViewModel
+            {
+                FindingID = x.Finding.FindingID,
+                NoticeTitle = x.NoticeTitle,
+                DeviceName = x.DeviceName,
+                Manufacturer = x.Manufacturer,
+                FindingDetails = x.Finding.FindingDetails,
+                SharedDate = x.SharedDate,
+                EmployeeComments = employeeComments
+                    .Where(c => c.FindingID == x.Finding.FindingID)
+                    .Select(c => c.Comment)
+                    .ToList()
+            }).ToList();
+
+            return View(findings);
         }
     }
 }

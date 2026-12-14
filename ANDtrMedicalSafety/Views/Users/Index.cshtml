@@ -23,6 +23,11 @@
         </div>
     }
 
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning users-alert" role="alert">@TempData["ErrorMessage"]</div>
+    }
+
     <section class="users-card" aria-label="User accounts">
         <form asp-action="Index" method="get" class="users-search">
             <label for="searchTerm" class="visually-hidden">Search users</label>
@@ -44,6 +49,7 @@
                         <th scope="col">Name</th>
                         <th scope="col">Email</th>
                         <th scope="col">Role</th>
+                        <th scope="col">Status</th>
                         <th scope="col" class="users-actions-heading">Actions</th>
                     </tr>
                 </thead>
@@ -56,13 +62,19 @@
                                 <td class="users-name">@user.FullName</td>
                                 <td class="users-email">@user.Email</td>
                                 <td><span class="users-role">@user.RoleName</span></td>
-                                <td class="users-actions"><a asp-action="Edit" asp-route-id="@user.UserID" class="btn users-edit-button">Edit</a></td>
+                                <td><span class="users-status @(user.IsActive ? "is-active" : "is-inactive")">@(user.IsActive ? "Active" : "Inactive")</span></td>
+                                <td class="users-actions">
+                                    <a asp-action="Edit" asp-route-id="@user.UserID" class="btn users-edit-button">Edit</a>
+                                    <form asp-action="ToggleStatus" asp-route-id="@user.UserID" method="post" class="d-inline">
+                                        <button type="submit" class="btn users-status-button">@(user.IsActive ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </td>
                             </tr>
                         }
                     }
                     else
                     {
-                        <tr><td colspan="4" class="users-empty">@(hasSearch ? "No users match your search." : "No user accounts are available yet.")</td></tr>
+                        <tr><td colspan="5" class="users-empty">@(hasSearch ? "No users match your search." : "No user accounts are available yet.")</td></tr>
                     }
                 </tbody>
             </table>

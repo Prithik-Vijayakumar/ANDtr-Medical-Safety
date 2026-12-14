@@ -174,7 +174,12 @@ body { margin-bottom: 60px; }
 .users-name { color: #20334d !important; font-weight: 650; }
 .users-email { overflow-wrap: anywhere; }
 .users-role { display: inline-block; padding: 4px 9px; border-radius: 20px; background: #edf3f9; color: #315779; font-size: .8rem; font-weight: 650; }
-.users-actions-heading, .users-actions { width: 105px; text-align: right; }
+.users-status { display: inline-block; padding: 4px 9px; border-radius: 20px; font-size: .8rem; font-weight: 650; }
+.users-status.is-active { background: #e7f5ec; color: #247443; }
+.users-status.is-inactive { background: #f0f1f3; color: #626b75; }
+.users-status-button { margin-left: 6px; border: 1px solid #d5dbe2; color: #536273; }
+.users-status-button:hover { border-color: #b9c3ce; background: #f7f9fb; color: #263445; }
+.users-actions-heading, .users-actions { width: 220px; text-align: right; }
 .users-edit-button { min-width: 58px; padding: 6px 12px; border: 1px solid #cbd6e2; border-radius: 5px; color: #315779; font-size: .85rem; font-weight: 600; }
 .users-edit-button:hover { border-color: #173d68; background: #173d68; color: #fff; }
 .users-empty { padding: 36px 20px !important; color: #718096 !important; text-align: center; }

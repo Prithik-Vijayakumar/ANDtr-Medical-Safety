@@ -43,7 +43,10 @@ namespace ANDtrMedicalSafety.Controllers
             string normalizedEmail = model.Email.Trim().ToLower();
 
             var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail && u.PasswordHash == hashedInput);
+                .FirstOrDefaultAsync(u =>
+                    u.Email.ToLower() == normalizedEmail &&
+                    u.PasswordHash == hashedInput &&
+                    u.IsActive);
 
             if (user == null)
             {

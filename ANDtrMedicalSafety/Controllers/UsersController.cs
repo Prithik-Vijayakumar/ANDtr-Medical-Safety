@@ -1,6 +1,7 @@
 ﻿using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
 using ANDtrMedicalSafety.ViewModels;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -30,7 +31,8 @@ namespace ANDtrMedicalSafety.Controllers
                             UserID = u.UserID,
                             FullName = u.FullName,
                             Email = u.Email,
-                            RoleName = r.RoleName
+                            RoleName = r.RoleName,
+                            IsActive = u.IsActive
                         };
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -186,6 +188,53 @@ namespace ANDtrMedicalSafety.Controllers
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = $"User '{existingUser.FullName}' updated successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (user.IsActive && currentUserId == user.UserID.ToString())
+            {
+                TempData["ErrorMessage"] = "You cannot deactivate your own account.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var isAdministrator = await _context.Roles.AnyAsync(role =>
+                role.RoleID == user.RoleID && role.RoleName == "Administrator");
+
+            if (user.IsActive && isAdministrator)
+            {
+                var activeAdministratorCount = await _context.Users
+                    .Where(account => account.IsActive)
+                    .Join(_context.Roles,
+                        account => account.RoleID,
+                        role => role.RoleID,
+                        (account, role) => role.RoleName)
+                    .CountAsync(roleName => roleName == "Administrator");
+
+                if (activeAdministratorCount <= 1)
+                {
+                    TempData["ErrorMessage"] = "You cannot deactivate the last active administrator.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+
+            user.IsActive = !user.IsActive;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = user.IsActive
+                ? $"User '{user.FullName}' activated successfully."
+                : $"User '{user.FullName}' deactivated successfully.";
+
             return RedirectToAction(nameof(Index));
         }
     }

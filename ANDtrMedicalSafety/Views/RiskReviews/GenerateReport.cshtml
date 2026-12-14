@@ -1,0 +1,127 @@
+﻿@model ANDtrMedicalSafety.ViewModels.RiskReviewReportViewModel
+
+@{
+    ViewData["Title"] = "Risk Review Report";
+}
+
+<style>
+    @@media print {
+        header, footer, .no-print {
+            display: none !important;
+        }
+
+        body {
+            background-color: white;
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="text-center mb-4">
+        <h2>Risk Review Report</h2>
+        <h5>ANDtr Medical Safety</h5>
+    </div>
+
+    <hr />
+
+    <h4>Risk Review Information</h4>
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <p>
+                <strong>Review ID:</strong>
+                @Model.ReviewID
+            </p>
+
+            <p>
+                <strong>Review Title:</strong>
+                @Model.ReviewTitle
+            </p>
+
+            <p>
+                <strong>Review Date:</strong>
+                @Model.ReviewDate.ToString("yyyy-MM-dd")
+            </p>
+
+            <p>
+                <strong>Review Status:</strong>
+                @Model.ReviewStatus
+            </p>
+
+        </div>
+    </div>
+
+    <h4>Risk Review Findings</h4>
+
+    @if (!Model.Findings.Any())
+    {
+        <div class="alert alert-info">
+            No findings available for this risk review.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Finding ID</th>
+                        <th>Safety Notice</th>
+                        <th>Device Name</th>
+                        <th>Manufacturer</th>
+                        <th>Finding Details</th>
+                        <th>Created Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var finding in Model.Findings)
+                    {
+                        <tr>
+                            <td>@finding.FindingID</td>
+                            <td>@finding.NoticeTitle</td>
+                            <td>@finding.DeviceName</td>
+                            <td>@finding.Manufacturer</td>
+                            <td>@finding.FindingDetails</td>
+                            <td>
+                                @finding.CreatedDate.ToString("yyyy-MM-dd")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+    <p>
+        <strong>Total Findings:</strong>
+        @Model.Findings.Count
+    </p>
+
+    <hr />
+
+    <div class="no-print mt-3 mb-4">
+
+        <button type="button"
+                class="btn btn-primary"
+                onclick="window.print()">
+            Print / Save as PDF
+        </button>
+
+        <a asp-controller="RiskReviews"
+           asp-action="SelectReview"
+           class="btn btn-secondary">
+            Back to Reviews
+        </a>
+
+    </div>
+
+</div>

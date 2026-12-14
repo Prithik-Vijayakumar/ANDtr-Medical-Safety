@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,7 +28,9 @@
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <span class="admin-role-label">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
-                    <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="admin-logout">Logout</button></form>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="admin-logout">Logout</button>
+                    </form>
                 }
                 else
                 {
@@ -35,34 +38,46 @@
                 }
             </div>
         </header>
+
         <div class="admin-shell">
             <aside class="admin-sidebar" aria-label="Main navigation">
-                <a asp-controller="Home" asp-action="Index" class="admin-nav-link @(isDashboardPage ? "active" : "")" aria-current="@(isDashboardPage ? "page" : null)">Dashboard</a>
+                <a asp-controller="Home" asp-action="Index" class="admin-nav-link @(isDashboardPage ? "active" : "")">Dashboard</a>
+
                 @if (User.IsInRole("Administrator"))
                 {
-                    <a asp-controller="Users" asp-action="Index" class="admin-nav-link @(isUsersPage ? "active" : "")" aria-current="@(isUsersPage ? "page" : null)">User Management</a>
+                    <a asp-controller="Users" asp-action="Index" class="admin-nav-link @(isUsersPage ? "active" : "")">User Management</a>
                 }
+
                 @if (User.IsInRole("Employee"))
                 {
                     <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link">New Risk Review</a>
                     <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link">Saved Reviews</a>
                     <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link">Customer Feedback</a>
+                    <a asp-controller="RiskReviews" asp-action="SelectReview" class="admin-nav-link">Generate Reports</a>
                 }
+
                 @if (User.IsInRole("Customer"))
                 {
                     <a asp-controller="SharedFindings" asp-action="Index" class="admin-nav-link">Shared Findings</a>
                     <a asp-controller="EmployeeComments" asp-action="Index" class="admin-nav-link">Employee Comments</a>
                     <a asp-controller="Comments" asp-action="SharedFindings" class="admin-nav-link">Comment on Findings</a>
                 }
-                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link @(isPrivacyPage ? "active" : "")" aria-current="@(isPrivacyPage ? "page" : null)">Privacy</a>
+
+                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link @(isPrivacyPage ? "active" : "")">Privacy</a>
             </aside>
-            <main role="main" class="admin-main">@RenderBody()</main>
+
+            <main role="main" class="admin-main">
+                @RenderBody()
+            </main>
         </div>
+
         <footer class="admin-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
     }
     else if (isLoginPage)
     {
-        <div class="login-content"><main role="main">@RenderBody()</main></div>
+        <div class="login-content">
+            <main role="main">@RenderBody()</main>
+        </div>
         <footer class="login-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
     }
     else
@@ -71,36 +86,47 @@
             <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
                 <div class="container-fluid">
                     <a class="navbar-brand" asp-controller="Home" asp-action="Index">ANDtrMedicalSafety</a>
+
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon"></span>
                     </button>
+
                     <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                         <ul class="navbar-nav flex-grow-1">
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+
                             @if (User.IsInRole("Employee"))
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SelectNotices">New Risk Review</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SavedReviews">Saved Reviews</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="Comments" asp-action="ReviewComments">Review Customer Comments</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReviews" asp-action="SelectReview">Generate Reports</a></li>
                             }
+
                             @if (User.IsInRole("Customer"))
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="SharedFindings" asp-action="Index">Shared Findings</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="EmployeeComments" asp-action="Index">Employee Comments</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="Comments" asp-action="SharedFindings">Comment on Findings</a></li>
                             }
+
                             @if (User.IsInRole("Administrator"))
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="Users" asp-action="Index">User Management</a></li>
                             }
                         </ul>
+
                         <ul class="navbar-nav">
                             @if (User.Identity?.IsAuthenticated == true)
                             {
-                                <li class="nav-item d-flex align-items-center me-3"><span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span></li>
+                                <li class="nav-item d-flex align-items-center me-3">
+                                    <span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                                </li>
                                 <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline"><button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button></form>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+                                    </form>
                                 </li>
                             }
                             else
@@ -112,8 +138,17 @@
                 </div>
             </nav>
         </header>
-        <div class="container"><main role="main" class="pb-3">@RenderBody()</main></div>
-        <footer class="border-top footer text-muted"><div class="container">&copy; 2026 - ANDtrMedicalSafety - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div></footer>
+
+        <div class="container">
+            <main role="main" class="pb-3">@RenderBody()</main>
+        </div>
+
+        <footer class="border-top footer text-muted">
+            <div class="container">
+                &copy; 2026 - ANDtrMedicalSafety -
+                <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </div>
+        </footer>
     }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

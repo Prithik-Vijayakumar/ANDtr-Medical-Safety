@@ -23,26 +23,30 @@ namespace ANDtrMedicalSafety.Controllers
         {
             ViewData["CurrentFilter"] = searchTerm;
 
-            var query = from u in _context.Users
-                        join r in _context.Roles on u.RoleID equals r.RoleID
-                        select new UserListItemViewModel
-                        {
-                            UserID = u.UserID,
-                            FullName = u.FullName,
-                            Email = u.Email,
-                            RoleName = r.RoleName
-                        };
+            var usersQuery =
+                from user in _context.Users
+                join role in _context.Roles on user.RoleID equals role.RoleID
+                select new UserListItemViewModel
+                {
+                    UserID = user.UserID,
+                    FullName = user.FullName,
+                    Email = user.Email,
+                    RoleName = role.RoleName
+                };
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                string term = searchTerm.Trim().ToLower();
-                query = query.Where(u =>
-                    u.FullName.ToLower().Contains(term) ||
-                    u.Email.ToLower().Contains(term) ||
-                    u.RoleName.ToLower().Contains(term));
+                var search = searchTerm.Trim().ToLower();
+                usersQuery = usersQuery.Where(user =>
+                    user.FullName.ToLower().Contains(search) ||
+                    user.Email.ToLower().Contains(search) ||
+                    user.RoleName.ToLower().Contains(search));
             }
 
-            var users = await query.OrderBy(u => u.UserID).ToListAsync();
+            var users = await usersQuery
+                .OrderBy(user => user.UserID)
+                .ToListAsync();
+
             return View(users);
         }
 

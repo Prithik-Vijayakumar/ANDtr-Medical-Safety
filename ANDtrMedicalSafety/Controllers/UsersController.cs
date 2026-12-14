@@ -24,7 +24,7 @@ namespace ANDtrMedicalSafety.Controllers
         {
             ViewData["CurrentFilter"] = searchTerm;
 
-            var query = from u in _context.Users
+            var usersQuery = from u in _context.Users
                         join r in _context.Roles on u.RoleID equals r.RoleID
                         select new UserListItemViewModel
                         {

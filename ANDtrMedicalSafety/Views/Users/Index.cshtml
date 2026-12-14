@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "User Management";
+    var hasSearch = !string.IsNullOrWhiteSpace(ViewData["CurrentFilter"]?.ToString());
 }
 
 <div class="users-page">
@@ -56,13 +57,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Any())
-                    {
-                        <tr>
-                            <td colspan="4" class="users-empty">No users found.</td>
-                        </tr>
-                    }
-                    else
+                    @if (Model.Any())
                     {
                         @foreach (var user in Model)
                         {
@@ -82,9 +77,12 @@
                     }
                     else
                     {
-                        <tr><td colspan="5" class="users-empty">@(hasSearch ? "No users match your search." : "No user accounts are available yet.")</td></tr>
-                    }
-                </tbody>
+                        <tr>
+                            <td colspan="5" class="users-empty">
+                                @(hasSearch ? "No users match your search." : "No user accounts are available yet.")
+                            </td>
+                        </tr>
+                    }                </tbody>
             </table>
         </div>
     </section>

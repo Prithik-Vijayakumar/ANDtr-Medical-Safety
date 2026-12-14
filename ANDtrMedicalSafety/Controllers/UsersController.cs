@@ -37,14 +37,17 @@ namespace ANDtrMedicalSafety.Controllers
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                string term = searchTerm.Trim().ToLower();
-                query = query.Where(u =>
-                    u.FullName.ToLower().Contains(term) ||
-                    u.Email.ToLower().Contains(term) ||
-                    u.RoleName.ToLower().Contains(term));
+                var search = searchTerm.Trim().ToLower();
+                usersQuery = usersQuery.Where(user =>
+                    user.FullName.ToLower().Contains(search) ||
+                    user.Email.ToLower().Contains(search) ||
+                    user.RoleName.ToLower().Contains(search));
             }
 
-            var users = await query.OrderBy(u => u.UserID).ToListAsync();
+            var users = await usersQuery
+                .OrderBy(user => user.UserID)
+                .ToListAsync();
+
             return View(users);
         }
 

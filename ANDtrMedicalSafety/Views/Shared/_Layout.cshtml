@@ -14,22 +14,47 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isLoginPage = controller == "Account" && action == "Login";
     var isUsersPage = controller == "Users";
+    var isDashboardPage = controller == "Home" && action == "Index";
+    var isPrivacyPage = controller == "Home" && action == "Privacy";
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage;
 }
-<body class="@(isLoginPage ? "login-layout" : isUsersPage ? "admin-layout" : "app-layout")">
-    @if (isUsersPage)
+<body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
+    @if (isAdminShellPage)
     {
         <header class="admin-topbar">
             <a class="admin-wordmark" asp-controller="Home" asp-action="Index">ANDtr</a>
             <div class="admin-account">
-                <span class="admin-role-label">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
-                <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="admin-logout">Logout</button></form>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="admin-role-label">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="admin-logout">Logout</button></form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="admin-logout">Sign in</a>
+                }
             </div>
         </header>
         <div class="admin-shell">
             <aside class="admin-sidebar" aria-label="Main navigation">
-                <a asp-controller="Home" asp-action="Index" class="admin-nav-link">Dashboard</a>
-                <a asp-controller="Users" asp-action="Index" class="admin-nav-link active" aria-current="page">User Management</a>
-                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link">Privacy</a>
+                <a asp-controller="Home" asp-action="Index" class="admin-nav-link @(isDashboardPage ? "active" : "")" aria-current="@(isDashboardPage ? "page" : null)">Dashboard</a>
+                @if (User.IsInRole("Administrator"))
+                {
+                    <a asp-controller="Users" asp-action="Index" class="admin-nav-link @(isUsersPage ? "active" : "")" aria-current="@(isUsersPage ? "page" : null)">User Management</a>
+                }
+                @if (User.IsInRole("Employee"))
+                {
+                    <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link">New Risk Review</a>
+                    <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link">Saved Reviews</a>
+                    <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link">Customer Feedback</a>
+                }
+                @if (User.IsInRole("Customer"))
+                {
+                    <a asp-controller="SharedFindings" asp-action="Index" class="admin-nav-link">Shared Findings</a>
+                    <a asp-controller="EmployeeComments" asp-action="Index" class="admin-nav-link">Employee Comments</a>
+                    <a asp-controller="Comments" asp-action="SharedFindings" class="admin-nav-link">Comment on Findings</a>
+                }
+                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link @(isPrivacyPage ? "active" : "")" aria-current="@(isPrivacyPage ? "page" : null)">Privacy</a>
             </aside>
             <main role="main" class="admin-main">@RenderBody()</main>
         </div>

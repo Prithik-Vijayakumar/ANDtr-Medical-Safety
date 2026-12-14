@@ -1,8 +1,139 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Dashboard";
+    var roleName = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="dashboard-page">
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+            <p class="dashboard-eyebrow">ANDtr Medical Device Safety</p>
+            <h1>Welcome, @User.Identity?.Name</h1>
+            <p class="dashboard-intro">Your workspace for reviewing and sharing medical device safety information.</p>
+            @if (!string.IsNullOrWhiteSpace(roleName))
+            {
+                <span class="dashboard-role"><span class="dashboard-role-dot"></span>@roleName workspace</span>
+            }
+        </div>
+        <div class="dashboard-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 180 160" focusable="false">
+                <path class="dashboard-art-shield" d="M90 12 145 32v39c0 37-23 60-55 77C58 131 35 108 35 71V32L90 12Z" />
+                <path class="dashboard-art-cross" d="M82 48h16v24h24v16H98v24H82V88H58V72h24V48Z" />
+                <circle class="dashboard-art-dot" cx="145" cy="117" r="9" />
+                <circle class="dashboard-art-dot dashboard-art-dot-small" cx="34" cy="45" r="5" />
+            </svg>
+        </div>
+    </section>
+
+    @if (User.IsInRole("Employee"))
+    {
+        <section class="dashboard-section" aria-labelledby="dashboard-tools-title">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-eyebrow">Employee workspace</p>
+                    <h2 id="dashboard-tools-title">Your work tools</h2>
+                </div>
+                <p>Select an area to continue your safety review work.</p>
+            </div>
+            <div class="dashboard-card-grid">
+                <a asp-controller="RiskReview" asp-action="SelectNotices" class="dashboard-card dashboard-card-primary">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>New Risk Review</strong>
+                        <span>Select safety notices and document your analysis.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="RiskReview" asp-action="SavedReviews" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H5zM8 4v6h9V4M8 20v-6h9v6" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>Saved Reviews</strong>
+                        <span>Return to reviews you have already saved.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="Comments" asp-action="ReviewComments" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z" /><path d="M8 9h8M8 13h5" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>Customer Feedback</strong>
+                        <span>Review comments on findings shared with customers.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+    }
+    else if (User.IsInRole("Customer"))
+    {
+        <section class="dashboard-section" aria-labelledby="dashboard-tools-title">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-eyebrow">Customer workspace</p>
+                    <h2 id="dashboard-tools-title">Shared with you</h2>
+                </div>
+                <p>View safety information and send feedback to the review team.</p>
+            </div>
+            <div class="dashboard-card-grid">
+                <a asp-controller="SharedFindings" asp-action="Index" class="dashboard-card dashboard-card-primary">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>Shared Findings</strong>
+                        <span>Read the safety findings shared with your account.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="EmployeeComments" asp-action="Index" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z" /><path d="M8 9h8M8 13h5" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>Employee Comments</strong>
+                        <span>Read the review team’s notes on shared findings.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="Comments" asp-action="SharedFindings" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z" /><path d="M8 10h8M8 14h5" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>Comment on Findings</strong>
+                        <span>Send feedback about findings shared with you.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+    }
+    else if (User.IsInRole("Administrator"))
+    {
+        <section class="dashboard-section" aria-labelledby="dashboard-tools-title">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-eyebrow">Administration</p>
+                    <h2 id="dashboard-tools-title">Platform management</h2>
+                </div>
+                <p>Manage accounts and their access to the platform.</p>
+            </div>
+            <div class="dashboard-card-grid dashboard-card-grid-single">
+                <a asp-controller="Users" asp-action="Index" class="dashboard-card dashboard-card-primary">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 3 18.5V20M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.5a3.5 3.5 0 0 1 0 6.8M17 14h1a4 4 0 0 1 4 4v2" /></svg>
+                    </span>
+                    <span class="dashboard-card-content">
+                        <strong>User Management</strong>
+                        <span>Create accounts, find users, and manage access roles.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+    }
 </div>

@@ -194,12 +194,6 @@
                 View Employee Comments
             </a>
 
-            <a asp-controller="Comments"
-               asp-action="SharedFindings"
-               class="sf-button sf-button-secondary">
-                Provide Feedback
-            </a>
-
         </div>
 
         @foreach (var finding in findings)
@@ -252,6 +246,32 @@
 
                         <p>@finding.FindingDetails</p>
 
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="fw-bold">Employee Analysis</h6>
+                        @if (finding.EmployeeComments.Any())
+                        {
+                            @foreach (var comment in finding.EmployeeComments)
+                            {
+                                <div class="border rounded p-3 mb-2">
+                                    <div class="fw-semibold">@comment.EmployeeName</div>
+                                    <p class="mb-1" style="white-space: pre-wrap">@comment.CommentText</p>
+                                    <small class="text-muted">@comment.CommentDate.ToString("dd MMM yyyy HH:mm")</small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">No employee comments were included.</p>
+                        }
+                        <form asp-controller="Comments" asp-action="AddComment" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="findingId" value="@finding.FindingID" />
+                            <label class="form-label" for="comment_@finding.FindingID">Your feedback</label>
+                            <textarea id="comment_@finding.FindingID" name="commentText" class="form-control" rows="3" maxlength="2000" required></textarea>
+                            <button type="submit" class="btn btn-primary mt-2">Submit Feedback</button>
+                        </form>
                     </div>
 
                 </div>

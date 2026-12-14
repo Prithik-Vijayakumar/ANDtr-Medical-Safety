@@ -7,14 +7,17 @@
 <link rel="stylesheet"
       href="~/css/risk-review.css"
       asp-append-version="true" />
+<link rel="stylesheet"
+      href="~/css/select-notices.css"
+      asp-append-version="true" />
 
-<div class="risk-review-page">
+<div class="risk-review-page select-notices-page">
 
     <div class="rr-breadcrumb">
         Risk Management / New Risk Review
     </div>
 
-    <h2 class="rr-heading">Select Safety Notices</h2>
+    <h1 class="rr-heading">Select Safety Notices</h1>
 
     <p class="rr-subtitle">
         Create a risk review by selecting relevant
@@ -69,9 +72,9 @@
                        placeholder="Enter risk review title"
                        required />
 
-                <h4 class="rr-section-heading">
+                <h2 class="rr-section-heading">
                     Available Safety Notices (@Model.Count())
-                </h4>
+                </h2>
 
                 @foreach (var notice in Model)
                 {

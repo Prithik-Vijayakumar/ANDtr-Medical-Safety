@@ -27,6 +27,7 @@ namespace ANDtrMedicalSafety.Data
             // Primary Keys
             modelBuilder.Entity<Role>().HasKey(r => r.RoleID);
             modelBuilder.Entity<User>().HasKey(u => u.UserID);
+            modelBuilder.Entity<User>().Property(u => u.IsActive).HasDefaultValue(true);
             modelBuilder.Entity<SafetyNotice>().HasKey(n => n.NoticeID);
             modelBuilder.Entity<RiskReview>().HasKey(r => r.ReviewID);
             modelBuilder.Entity<Finding>().HasKey(f => f.FindingID);

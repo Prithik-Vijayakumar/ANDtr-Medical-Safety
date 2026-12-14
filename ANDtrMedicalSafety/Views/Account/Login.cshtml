@@ -1,4 +1,4 @@
-@model ANDtrMedicalSafety.ViewModels.LoginViewModel
+﻿@model ANDtrMedicalSafety.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Login";
@@ -27,15 +27,26 @@
 
             <div class="login-field">
                 <label asp-for="Email" class="form-label">Email address</label>
-                <input asp-for="Email" class="form-control" type="email" autocomplete="username" />
+                <input asp-for="Email"
+                       class="form-control"
+                       type="email"
+                       autocomplete="username" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 
             <div class="login-field">
                 <label asp-for="Password" class="form-label">Password</label>
                 <div class="password-input-wrap">
-                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                    <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-password-toggle>Show</button>
+                    <input asp-for="Password"
+                           class="form-control"
+                           autocomplete="current-password" />
+                    <button type="button"
+                            class="password-toggle"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            data-password-toggle>
+                        Show
+                    </button>
                 </div>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
@@ -44,7 +55,9 @@
         </form>
 
         <p class="login-secure-note">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 8V6a4.5 4.5 0 0 1 9 0v2M4 8h12v9H4V8Zm6 3v3" /></svg>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5.5 8V6a4.5 4.5 0 0 1 9 0v2M4 8h12v9H4V8Zm6 3v3" />
+            </svg>
             Secure sign in
         </p>
     </section>

@@ -59,25 +59,6 @@ namespace ANDtrMedicalSafety.Controllers
             return View(comments);
         }
 
-        [HttpGet]
-        [Authorize(Roles = "Customer")]
-        public async Task<IActionResult> SharedFindings()
-        {
-            if (!TryGetCurrentUserId(out var customerId))
-            {
-                return Forbid();
-            }
-
-            var findings = await _context.Findings
-                .Where(finding => _context.SharedFindings.Any(shared =>
-                    shared.FindingID == finding.FindingID
-                    && shared.CustomerID == customerId))
-                .OrderByDescending(finding => finding.CreatedDate)
-                .ToListAsync();
-
-            return View(findings);
-        }
-
         [HttpPost]
         [Authorize(Roles = "Customer")]
         [ValidateAntiForgeryToken]
@@ -101,13 +82,13 @@ namespace ANDtrMedicalSafety.Controllers
             if (string.IsNullOrWhiteSpace(normalizedComment))
             {
                 TempData["ErrorMessage"] = "Please enter a comment.";
-                return RedirectToAction(nameof(SharedFindings));
+                return RedirectToAction("Index", "SharedFindings");
             }
 
             if (normalizedComment.Length > 2000)
             {
                 TempData["ErrorMessage"] = "Comments cannot exceed 2000 characters.";
-                return RedirectToAction(nameof(SharedFindings));
+                return RedirectToAction("Index", "SharedFindings");
             }
 
             _context.Comments.Add(new Comment
@@ -121,7 +102,7 @@ namespace ANDtrMedicalSafety.Controllers
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Comment submitted successfully.";
 
-            return RedirectToAction(nameof(SharedFindings));
+            return RedirectToAction("Index", "SharedFindings");
         }
 
         private bool TryGetCurrentUserId(out int userId)

@@ -106,6 +106,54 @@ public async Task<IActionResult> AddComments(
     }
 
     var selectedNotices = await _context.SafetyNotices
+        .Where(notice => selectedNoticeIds.Contains(notice.NoticeID))
+        .ToListAsync();
+
+    if (selectedNotices.Count != selectedNoticeIds.Distinct().Count())
+    {
+        return BadRequest("Invalid safety notice selection.");
+    }
+
+    var noticeComments = new Dictionary<int, string>();
+
+    foreach (var notice in selectedNotices)
+    {
+        var comment = comments != null && comments.TryGetValue(notice.NoticeID, out var text)
+            ? text?.Trim() ?? string.Empty
+            : string.Empty;
+
+        if (comment.Length > 2000)
+        {
+            return BadRequest("Comments cannot exceed 2000 characters.");
+        }
+
+        noticeComments[notice.NoticeID] = comment;
+    }
+
+    ViewBag.ReviewTitle = reviewTitle.Trim();
+    ViewBag.Comments = noticeComments;
+
+    return View("SelectedNotices", selectedNotices);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> ReviewSummary(
+    string reviewTitle,
+    int[] selectedNoticeIds,
+    Dictionary<int, string> comments)
+{
+    if (string.IsNullOrWhiteSpace(reviewTitle))
+    {
+        return BadRequest("Please enter a risk review title.");
+    }
+
+    if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
+    {
+        return BadRequest("No safety notices were selected.");
+    }
+
+    var selectedNotices = await _context.SafetyNotices
         .Where(n => selectedNoticeIds.Contains(n.NoticeID))
         .ToListAsync();
 

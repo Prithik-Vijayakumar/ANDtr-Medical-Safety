@@ -19,9 +19,9 @@
     var isPrivacyPage = controller == "Home" && action == "Privacy";
     var isNewRiskReviewPage = controller == "RiskReview" && action == "SelectNotices";
     var isAddCommentsPage = controller == "RiskReview" &&
-        ((action == "AddComments" && Context.Request.Method == "GET") ||
-         action == "AddSelectedNotices" || action == "SelectedNotices");
-    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isAddCommentsPage;
+        (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
+    var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage;
 }
 <body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
     @if (isAdminShellPage)
@@ -54,7 +54,7 @@
 
                 @if (User.IsInRole("Employee"))
                 {
-                    <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage ? "active" : "")">New Risk Review</a>
+                    <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
                     <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link">Saved Reviews</a>
                     <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link">Customer Feedback</a>
                     <a asp-controller="RiskReviews" asp-action="SelectReview" class="admin-nav-link">Generate Reports</a>

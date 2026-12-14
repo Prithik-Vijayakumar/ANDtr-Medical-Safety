@@ -1,4 +1,4 @@
-﻿@model ANDtrMedicalSafety.Models.User
+@model ANDtrMedicalSafety.Models.User
 
 @{
     ViewData["Title"] = "Edit User";
@@ -46,6 +46,10 @@
                        name="newPassword"
                        class="form-control"
                        autocomplete="new-password" />
+                @if (ViewData.ModelState["newPassword"]?.Errors.Count > 0)
+                {
+                    <span class="text-danger">@ViewData.ModelState["newPassword"]!.Errors[0].ErrorMessage</span>
+                }
                 <div class="user-form-help">Leave blank to keep the current password.</div>
             </div>
 

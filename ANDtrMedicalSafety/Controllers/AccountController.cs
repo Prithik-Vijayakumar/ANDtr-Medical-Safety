@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.ViewModels;
 using Microsoft.AspNetCore.Authentication;
@@ -71,11 +71,6 @@ namespace ANDtrMedicalSafety.Controllers
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
                     new ClaimsPrincipal(claimsIdentity));
-            }
-
-            if (roleName == "Administrator")
-            {
-                return RedirectToAction("Index", "Users");
             }
 
             return RedirectToAction("Index", "Home");

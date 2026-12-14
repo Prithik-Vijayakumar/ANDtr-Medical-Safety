@@ -1,4 +1,4 @@
-@model ANDtrMedicalSafety.Models.User
+﻿@model ANDtrMedicalSafety.Models.User
 
 @{
     ViewData["Title"] = "Add User";
@@ -23,16 +23,24 @@
 
             <div class="user-form-field">
                 <label asp-for="Email" class="form-label">Email Address</label>
-                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <input asp-for="Email"
+                       class="form-control"
+                       type="email"
+                       autocomplete="email" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 
             <div class="user-form-field">
                 <label for="plainPassword" class="form-label">Password</label>
-                <input type="password" id="plainPassword" name="plainPassword" class="form-control" autocomplete="new-password" />
+                <input type="password"
+                       id="plainPassword"
+                       name="plainPassword"
+                       class="form-control"
+                       autocomplete="new-password" />
                 @if (ViewData.ModelState["plainPassword"]?.Errors.Count > 0)
                 {
                     <span class="text-danger">@ViewData.ModelState["plainPassword"]!.Errors[0].ErrorMessage</span>
+
                 }
                 <div class="user-form-help">Use at least six characters.</div>
             </div>
@@ -56,3 +64,4 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+

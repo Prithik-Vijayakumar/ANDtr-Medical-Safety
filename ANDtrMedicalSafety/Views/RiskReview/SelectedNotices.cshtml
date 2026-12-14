@@ -7,14 +7,17 @@
 <link rel="stylesheet"
       href="~/css/risk-review.css"
       asp-append-version="true" />
+<link rel="stylesheet"
+      href="~/css/add-comments.css"
+      asp-append-version="true" />
 
-<div class="risk-review-page">
+<div class="risk-review-page add-comments-page">
 
     <div class="rr-breadcrumb">
         Risk Management / New Risk Review
     </div>
 
-    <h2 class="rr-heading">Add Analysis Comments</h2>
+    <h1 class="rr-heading">Add Analysis Comments</h1>
 
     <p class="rr-subtitle">
         Document your analysis for the selected
@@ -23,7 +26,7 @@
 
     <div class="rr-steps">
 
-        <div class="rr-step">
+        <div class="rr-step completed">
             <span class="rr-step-number">✓</span>
             Select Notices
         </div>
@@ -50,11 +53,13 @@
             Safety notices selected successfully.
         </div>
 
-        <h4 class="rr-section-heading">
-            Risk Review: @ViewBag.ReviewTitle
-        </h4>
-
-        <p>Total selected notices: @Model.Count()</p>
+        <div class="comments-overview">
+            <div>
+                <p class="comments-overview-label">Risk review</p>
+                <h2 class="comments-review-title">@ViewBag.ReviewTitle</h2>
+            </div>
+            <span class="comments-count">@Model.Count() selected @(Model.Count() == 1 ? "notice" : "notices")</span>
+        </div>
 
         @if (!Model.Any())
         {
@@ -74,30 +79,30 @@
 
                 @foreach (var notice in Model)
                 {
-                    <div class="rr-comment-card">
+                    <article class="rr-comment-card">
 
                         <input type="hidden"
                                name="selectedNoticeIds"
                                value="@notice.NoticeID" />
 
-                        <div class="rr-notice-title">
-                            @notice.Title
+                        <header class="comment-notice-header">
+                            <div>
+                                <p class="comment-notice-kicker">Selected safety notice</p>
+                                <h3 class="rr-notice-title">@notice.Title</h3>
+                            </div>
+                            <span class="comment-notice-date">@notice.NoticeDate.ToString("dd MMM yyyy")</span>
+                        </header>
+
+                        <div class="comment-notice-details">
+                            <span><strong>Device</strong> @notice.DeviceName</span>
+                            <span><strong>Manufacturer</strong> @notice.Manufacturer</span>
                         </div>
 
-                        <div class="rr-notice-meta">
-                            Device: @notice.DeviceName
-                            <br />
-                            Manufacturer: @notice.Manufacturer
-                            <br />
-                            Published:
-                            @notice.NoticeDate.ToString("dd MMM yyyy")
-                        </div>
-
-                        <p class="mt-3">
+                        <p class="comment-notice-description">
                             @notice.Description
                         </p>
 
-                        <label class="rr-label"
+                        <label class="rr-label comment-label"
                                for="comment-@notice.NoticeID">
                             Analysis Comment
                         </label>
@@ -110,7 +115,7 @@
                             maxlength="2000"
                             placeholder="Enter your analysis of this safety notice..."></textarea>
 
-                    </div>
+                    </article>
                 }
 
                 <div class="rr-actions">
@@ -127,7 +132,7 @@
 
         <a asp-controller="RiskReview"
            asp-action="SelectNotices"
-           class="btn btn-outline-secondary mt-3">
+           class="comments-back-link">
             Back to Select Notices
         </a>
 

@@ -53,11 +53,41 @@ namespace ANDtrMedicalSafety.Controllers
                 return BadRequest("Invalid safety notice selection.");
             }
 
-            ViewBag.ReviewTitle = reviewTitle.Trim();
-
-            return View("SelectedNotices", selectedNotices);
+            return RedirectToAction(nameof(AddComments), new
+            {
+                reviewTitle = reviewTitle.Trim(),
+                selectedNoticeIds
+            });
         }
 // US08 - Add comments to selected safety notices
+[HttpGet]
+public async Task<IActionResult> AddComments(
+    string reviewTitle,
+    int[] selectedNoticeIds)
+{
+    if (string.IsNullOrWhiteSpace(reviewTitle))
+    {
+        return BadRequest("Please enter a risk review title.");
+    }
+
+    if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
+    {
+        return BadRequest("No safety notices were selected.");
+    }
+
+    var selectedNotices = await _context.SafetyNotices
+        .Where(n => selectedNoticeIds.Contains(n.NoticeID))
+        .ToListAsync();
+
+    if (selectedNotices.Count != selectedNoticeIds.Distinct().Count())
+    {
+        return BadRequest("Invalid safety notice selection.");
+    }
+
+    ViewBag.ReviewTitle = reviewTitle.Trim();
+    return View("SelectedNotices", selectedNotices);
+}
+
 [HttpPost]
 [ValidateAntiForgeryToken]
 public async Task<IActionResult> AddComments(

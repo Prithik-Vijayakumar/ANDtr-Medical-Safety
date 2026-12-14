@@ -375,3 +375,49 @@ body { margin-bottom: 60px; }
     .users-search-button { flex: 1; }
     .user-form-card { padding: 22px 18px; }
 }
+.dashboard-page { width: min(100%, 1120px); margin: 0 auto; padding: 18px 0 38px; }
+.dashboard-hero { position: relative; display: flex; min-height: 250px; align-items: center; justify-content: space-between; overflow: hidden; margin-bottom: 42px; padding: 38px 48px; border: 1px solid #dbe4ee; border-radius: 14px; background: linear-gradient(115deg, #fff 0%, #f7fafd 62%, #edf4fa 100%); box-shadow: 0 10px 28px rgba(24, 43, 68, .05); }
+.dashboard-hero-copy { position: relative; z-index: 1; max-width: 650px; }
+.dashboard-eyebrow { margin: 0 0 8px; color: #547294; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.dashboard-hero h1 { margin: 0; color: #172b45; font-size: clamp(1.8rem, 3vw, 2.45rem); font-weight: 750; letter-spacing: -.035em; }
+.dashboard-intro { max-width: 520px; margin: 12px 0 18px; color: #657386; font-size: 1rem; line-height: 1.65; }
+.dashboard-role { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid #d8e4ef; border-radius: 20px; background: #fff; color: #315779; font-size: .82rem; font-weight: 650; }
+.dashboard-role-dot { width: 7px; height: 7px; border-radius: 50%; background: #3f8c70; }
+.dashboard-hero-art { display: grid; width: 190px; flex: 0 0 190px; place-items: center; margin-left: 20px; }
+.dashboard-hero-art svg { display: block; width: 170px; height: 160px; max-width: 100%; }
+.dashboard-art-shield { fill: #dce9f5; stroke: #9cb8d4; stroke-width: 2; }
+.dashboard-art-cross { fill: #315f8a; }
+.dashboard-art-dot { fill: #83aa95; }
+.dashboard-art-dot-small { fill: #d9a764; }
+.dashboard-section { margin-top: 0; }
+.dashboard-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+.dashboard-section-heading h2 { margin: 0; color: #172b45; font-size: 1.35rem; font-weight: 700; }
+.dashboard-section-heading > p { margin: 0 0 3px; color: #718096; font-size: .88rem; text-align: right; }
+.dashboard-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dashboard-card-grid-single { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.dashboard-card { display: flex; min-height: 140px; align-items: flex-start; gap: 15px; padding: 22px 20px; border: 1px solid #e0e5eb; border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(24, 43, 68, .04); color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.dashboard-card:hover, .dashboard-card:focus-visible { transform: translateY(-2px); border-color: #b7c9dc; box-shadow: 0 10px 25px rgba(24, 43, 68, .09); color: inherit; }
+.dashboard-card-primary { border-color: #c9d8e7; background: linear-gradient(140deg, #fff 0%, #f7fafd 100%); }
+.dashboard-card-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 9px; background: #eaf1f8; color: #315f8a; }
+.dashboard-card-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dashboard-card-content { display: flex; flex: 1; flex-direction: column; gap: 7px; padding-top: 2px; }
+.dashboard-card-content strong { color: #20334d; font-size: .98rem; font-weight: 700; }
+.dashboard-card-content > span { color: #718096; font-size: .85rem; line-height: 1.55; }
+.dashboard-card-arrow { align-self: center; color: #547294; font-size: 1.25rem; }
+
+@media (max-width: 900px) {
+    .dashboard-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-hero { padding: 32px; }
+}
+@media (max-width: 620px) {
+    .dashboard-page { padding-top: 6px; }
+    .dashboard-hero { min-height: auto; margin-bottom: 30px; padding: 28px 23px; }
+    .dashboard-hero-art { width: 80px; flex-basis: 80px; margin-left: 8px; }
+    .dashboard-hero-art svg { width: 90px; height: 80px; }
+    .dashboard-section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+    .dashboard-section-heading > p { text-align: left; }
+    .dashboard-card-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 400px) {
+    .dashboard-hero-art { display: none; }
+}

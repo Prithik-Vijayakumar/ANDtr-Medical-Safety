@@ -1,5 +1,6 @@
-﻿using ANDtrMedicalSafety.Data;
+using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
+using System.ComponentModel.DataAnnotations;
 using ANDtrMedicalSafety.ViewModels;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -76,12 +77,16 @@ namespace ANDtrMedicalSafety.Controllers
                     "Password must be at least 6 characters long.");
             }
 
-            if (user.RoleID <= 0)
+            if (user.RoleID <= 0 || !await _context.Roles.AnyAsync(role => role.RoleID == user.RoleID))
             {
                 ModelState.AddModelError("RoleID", "Please select a valid role.");
             }
 
             var normalizedEmail = (user.Email ?? string.Empty).Trim();
+            if (!new EmailAddressAttribute().IsValid(normalizedEmail))
+            {
+                ModelState.AddModelError("Email", "Enter a valid email address.");
+            }
             var emailExists = await _context.Users.AnyAsync(existingUser =>
                 existingUser.Email.ToLower() == normalizedEmail.ToLower());
 
@@ -151,12 +156,21 @@ namespace ANDtrMedicalSafety.Controllers
                 return NotFound();
             }
 
-            if (updatedUser.RoleID <= 0)
+            if (updatedUser.RoleID <= 0 || !await _context.Roles.AnyAsync(role => role.RoleID == updatedUser.RoleID))
             {
                 ModelState.AddModelError("RoleID", "Please select a valid role.");
             }
 
+            if (!string.IsNullOrWhiteSpace(newPassword) && newPassword.Length < 6)
+            {
+                ModelState.AddModelError("newPassword", "Password must be at least 6 characters long.");
+            }
+
             var normalizedEmail = (updatedUser.Email ?? string.Empty).Trim();
+            if (!new EmailAddressAttribute().IsValid(normalizedEmail))
+            {
+                ModelState.AddModelError("Email", "Enter a valid email address.");
+            }
             var duplicateEmail = await _context.Users.AnyAsync(user =>
                 user.Email.ToLower() == normalizedEmail.ToLower() && user.UserID != id);
 

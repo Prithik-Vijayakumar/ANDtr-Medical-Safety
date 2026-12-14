@@ -46,7 +46,7 @@ namespace ANDtrMedicalSafety.Controllers
             var user = await _context.Users
                 .FirstOrDefaultAsync(u =>
                     u.Email.ToLower() == normalizedEmail &&
-                    u.PasswordHash == hashedInput &&
+                    u.PasswordHash == hashedPassword &&
                     u.IsActive);
 
             if (user == null)
@@ -62,10 +62,10 @@ namespace ANDtrMedicalSafety.Controllers
 
             var claims = new List<Claim>
             {
-                new(ClaimTypes.NameIdentifier, user.UserID.ToString()),
-                new(ClaimTypes.Name, user.FullName),
-                new(ClaimTypes.Email, user.Email),
-                new(ClaimTypes.Role, roleName)
+                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
+                new Claim(ClaimTypes.Name, user.FullName),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, roleName)
             };
 
             var identity = new ClaimsIdentity(

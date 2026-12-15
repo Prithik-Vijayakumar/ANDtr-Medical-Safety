@@ -1,283 +1,110 @@
-﻿@model IEnumerable<ANDtrMedicalSafety.ViewModels.SharedFindingViewModel>
+@model IEnumerable<ANDtrMedicalSafety.ViewModels.SharedFindingViewModel>
 
 @{
     ViewData["Title"] = "Shared Findings";
     var findings = Model.ToList();
 }
 
-<style>
-    .sf-page {
-        max-width: 1200px;
-        margin: 35px auto;
-        padding: 0 15px;
-        color: #243447;
-    }
+<link rel="stylesheet"
+      href="~/css/shared-findings.css"
+      asp-append-version="true" />
 
-    .sf-heading {
-        font-size: 30px;
-        font-weight: 700;
-        color: #16324f;
-        margin-bottom: 8px;
-    }
+<div class="shared-findings-page">
+    <header class="shared-findings-heading">
+        <p class="shared-findings-eyebrow">Customer workspace / Safety information</p>
+        <h1>Shared Findings</h1>
+        <p>Review medical device safety findings shared with your account.</p>
+    </header>
 
-    .sf-subtitle {
-        color: #64748b;
-        margin-bottom: 25px;
-    }
-
-    .sf-summary {
-        background: #eef5fc;
-        border: 1px solid #d6e5f5;
-        border-radius: 10px;
-        padding: 20px 25px;
-        margin-bottom: 25px;
-    }
-
-    .sf-count {
-        font-size: 28px;
-        font-weight: 700;
-        color: #174b80;
-    }
-
-    .sf-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 25px;
-    }
-
-    .sf-button {
-        background: #174b80;
-        color: white;
-        padding: 11px 20px;
-        border-radius: 7px;
-        text-decoration: none;
-        font-weight: 500;
-    }
-
-    .sf-button:hover {
-        background: #10375f;
-        color: white;
-    }
-
-    .sf-button-secondary {
-        background: white;
-        color: #174b80;
-        border: 1px solid #174b80;
-    }
-
-    .sf-card {
-        background: white;
-        border: 1px solid #dce4ec;
-        border-radius: 12px;
-        overflow: hidden;
-        margin-bottom: 22px;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
-    }
-
-    .sf-card-header {
-        background: #edf4fb;
-        padding: 18px 24px;
-        border-bottom: 1px solid #dce4ec;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .sf-card-title {
-        font-size: 18px;
-        font-weight: 600;
-        color: #16324f;
-        margin: 0;
-    }
-
-    .sf-date {
-        background: #dceafb;
-        color: #174b80;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 13px;
-    }
-
-    .sf-card-body {
-        padding: 24px;
-    }
-
-    .sf-details {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-        margin-bottom: 20px;
-    }
-
-    .sf-label {
-        font-size: 13px;
-        color: #64748b;
-        margin-bottom: 5px;
-    }
-
-    .sf-value {
-        font-weight: 600;
-        color: #243447;
-        overflow-wrap: anywhere;
-    }
-
-    .sf-description {
-        background: #f8fafc;
-        border-left: 4px solid #174b80;
-        border-radius: 5px;
-        padding: 16px;
-        overflow-wrap: anywhere;
-    }
-
-    .sf-description p {
-        margin-bottom: 0;
-    }
-
-    .sf-empty {
-        text-align: center;
-        background: #f8fafc;
-        border: 1px dashed #cbd5e1;
-        border-radius: 12px;
-        padding: 45px 20px;
-        color: #475569;
-    }
-
-    @@media (max-width: 600px) {
-        .sf-details {
-            grid-template-columns: 1fr;
-        }
-
-        .sf-heading {
-            font-size: 25px;
-        }
-
-        .sf-card-body {
-            padding: 16px;
-        }
-    }
-</style>
-
-<div class="sf-page">
-
-    <h1 class="sf-heading">Shared Findings</h1>
-
-    <p class="sf-subtitle">
-        View medical device safety findings shared with you.
-    </p>
-
-    <div class="sf-summary">
-        <div class="sf-label">Total Shared Findings</div>
-        <div class="sf-count">@findings.Count</div>
-    </div>
-
-    @if (!findings.Any())
-    {
-        <div class="sf-empty">
-            <h5>No Shared Findings</h5>
-
-            <p class="mb-0">
-                No findings have been shared with you yet.
-                Shared findings will appear here when available.
-            </p>
-        </div>
-    }
-    else
-    {
-        <div class="sf-actions">
-
-            <a asp-controller="EmployeeComments"
-               asp-action="Index"
-               class="sf-button">
-                View Employee Comments
-            </a>
-
+    <section class="shared-findings-panel" aria-labelledby="shared-findings-list-title">
+        <div class="shared-findings-panel-heading">
+            <div>
+                <h2 id="shared-findings-list-title">Findings shared with you</h2>
+                <p>Read the review team’s findings and add feedback when needed.</p>
+            </div>
+            <span class="shared-findings-count">@findings.Count @(findings.Count == 1 ? "finding" : "findings")</span>
         </div>
 
-        @foreach (var finding in findings)
+        @if (findings.Count == 0)
         {
-            <div class="sf-card">
-
-                <div class="sf-card-header">
-
-                    <h2 class="sf-card-title">
-                        @finding.NoticeTitle
-                    </h2>
-
-                    <span class="sf-date">
-                        Shared: @finding.SharedDate.ToString("dd MMM yyyy")
-                    </span>
-
+            <div class="shared-findings-empty">
+                <div class="shared-findings-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H5zM8 4v6h9V4M8 20v-6h9v6" /></svg>
                 </div>
-
-                <div class="sf-card-body">
-
-                    <div class="sf-details">
-
-                        <div>
-                            <div class="sf-label">
-                                Medical Device
-                            </div>
-
-                            <div class="sf-value">
-                                @finding.DeviceName
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="sf-label">
-                                Manufacturer
-                            </div>
-
-                            <div class="sf-value">
-                                @finding.Manufacturer
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="sf-description">
-
-                        <h6 class="fw-bold">
-                            Finding Details
-                        </h6>
-
-                        <p>@finding.FindingDetails</p>
-
-                    </div>
-
-                    <div class="mt-4">
-                        <h6 class="fw-bold">Employee Analysis</h6>
-                        @if (finding.EmployeeComments.Any())
-                        {
-                            @foreach (var comment in finding.EmployeeComments)
-                            {
-                                <div class="border rounded p-3 mb-2">
-                                    <div class="fw-semibold">@comment.EmployeeName</div>
-                                    <p class="mb-1" style="white-space: pre-wrap">@comment.CommentText</p>
-                                    <small class="text-muted">@comment.CommentDate.ToString("dd MMM yyyy HH:mm")</small>
-                                </div>
-                            }
-                        }
-                        else
-                        {
-                            <p class="text-muted">No employee comments were included.</p>
-                        }
-                        <form asp-controller="Comments" asp-action="AddComment" method="post" class="mt-3">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="findingId" value="@finding.FindingID" />
-                            <label class="form-label" for="comment_@finding.FindingID">Your feedback</label>
-                            <textarea id="comment_@finding.FindingID" name="commentText" class="form-control" rows="3" maxlength="2000" required></textarea>
-                            <button type="submit" class="btn btn-primary mt-2">Submit Feedback</button>
-                        </form>
-                    </div>
-
-                </div>
-
+                <h3>No findings shared yet</h3>
+                <p>When an employee shares a safety finding with your account, it will appear here.</p>
             </div>
         }
-    }
+        else
+        {
+            <div class="shared-findings-toolbar">
+                <p>Have feedback on a finding?</p>
+                <a asp-controller="EmployeeComments" asp-action="Index" class="shared-findings-secondary-link">View Employee Comments</a>
+            </div>
 
+            <div class="shared-findings-list">
+                @foreach (var finding in findings)
+                {
+                    <article class="shared-finding-card">
+                        <header class="shared-finding-header">
+                            <div>
+                                <p class="shared-finding-kicker">Safety finding</p>
+                                <h3>@finding.NoticeTitle</h3>
+                            </div>
+                            <time class="shared-finding-date" datetime="@finding.SharedDate.ToString("yyyy-MM-dd")">
+                                Shared @finding.SharedDate.ToString("dd MMM yyyy")
+                            </time>
+                        </header>
+
+                        <dl class="shared-finding-details">
+                            <div>
+                                <dt>Medical device</dt>
+                                <dd>@finding.DeviceName</dd>
+                            </div>
+                            <div>
+                                <dt>Manufacturer</dt>
+                                <dd>@finding.Manufacturer</dd>
+                            </div>
+                        </dl>
+
+                        <section class="shared-finding-description" aria-label="Finding details">
+                            <h4>Finding details</h4>
+                            <p>@finding.FindingDetails</p>
+                        </section>
+
+                        <section class="shared-finding-analysis" aria-label="Employee analysis">
+                            <h4>Employee analysis</h4>
+                            @if (finding.EmployeeComments.Any())
+                            {
+                                <div class="shared-finding-comments">
+                                    @foreach (var comment in finding.EmployeeComments)
+                                    {
+                                        <article class="shared-finding-comment">
+                                            <header>
+                                                <strong>@comment.EmployeeName</strong>
+                                                <time datetime="@comment.CommentDate.ToString("yyyy-MM-ddTHH:mm:ss")">@comment.CommentDate.ToString("dd MMM yyyy HH:mm")</time>
+                                            </header>
+                                            <p>@comment.CommentText</p>
+                                        </article>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="shared-finding-no-comments">No employee comments were included.</p>
+                            }
+                        </section>
+
+                        <form asp-controller="Comments" asp-action="AddComment" method="post" class="shared-finding-feedback">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="findingId" value="@finding.FindingID" />
+                            <label for="comment_@finding.FindingID">Your feedback</label>
+                            <textarea id="comment_@finding.FindingID" name="commentText" rows="3" maxlength="2000" required placeholder="Write a comment about this finding..."></textarea>
+                            <button type="submit" class="shared-findings-primary-link">Submit Feedback</button>
+                        </form>
+                    </article>
+                }
+            </div>
+        }
+    </section>
 </div>

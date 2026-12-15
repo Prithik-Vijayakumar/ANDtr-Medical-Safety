@@ -22,10 +22,11 @@
     var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
     var isGenerateReportPage = controller == "RiskReviews" && action == "SelectReview";
     var isSharedFindingsPage = controller == "SharedFindings" && action == "Index";
+    var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
     var isAddCommentsPage = controller == "RiskReview" &&
         (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
     var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
-    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isCustomerCommentsPage || isGenerateReportPage || isSharedFindingsPage || isAddCommentsPage || isReviewSummaryPage;
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isCustomerCommentsPage || isGenerateReportPage || isSharedFindingsPage || isEmployeeCommentsPage || isAddCommentsPage || isReviewSummaryPage;
 }
 <body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
     @if (isAdminShellPage)
@@ -67,7 +68,7 @@
                 @if (User.IsInRole("Customer"))
                 {
                     <a asp-controller="SharedFindings" asp-action="Index" class="admin-nav-link @(isSharedFindingsPage ? "active" : "")">Shared Findings</a>
-                    <a asp-controller="EmployeeComments" asp-action="Index" class="admin-nav-link">Employee Comments</a>
+                    <a asp-controller="EmployeeComments" asp-action="Index" class="admin-nav-link @(isEmployeeCommentsPage ? "active" : "")">Employee Comments</a>
                     <a asp-controller="Comments" asp-action="SharedFindings" class="admin-nav-link">Comment on Findings</a>
                 }
 

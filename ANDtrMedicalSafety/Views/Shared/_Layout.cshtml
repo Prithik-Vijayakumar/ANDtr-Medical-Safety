@@ -17,23 +17,27 @@
     var isUsersPage = controller == "Users";
     var isDashboardPage = controller == "Home" && action == "Index";
     var isPrivacyPage = controller == "Home" && action == "Privacy";
+
     var isNewRiskReviewPage = controller == "RiskReview" && action == "SelectNotices";
     var isSavedReviewsPage = controller == "RiskReview" && action == "SavedReviews";
     var isViewFindingsPage = controller == "RiskReview" && action == "ViewFindings";
-    var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
-    var isGenerateReportPage = controller == "RiskReviews" && action == "SelectReview";
-    var isSharedFindingsPage = controller == "SharedFindings" && action == "Index";
-    var isShareFindingsPage = controller == "ShareFindings" && action == "Index";
-    var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
     var isAddCommentsPage = controller == "RiskReview" &&
         (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
     var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
 
+    var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
+    var isGenerateReportPage = controller == "RiskReviews" && action == "SelectReview";
+    var isGeneratedReportPage = controller == "RiskReviews" && action == "GenerateReport";
+
+    var isSharedFindingsPage = controller == "SharedFindings" && action == "Index";
+    var isShareFindingsPage = controller == "ShareFindings" && action == "Index";
+    var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
+
     var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage ||
         isNewRiskReviewPage || isSavedReviewsPage || isViewFindingsPage ||
-        isCustomerCommentsPage || isGenerateReportPage || isSharedFindingsPage ||
-        isShareFindingsPage || isEmployeeCommentsPage || isAddCommentsPage ||
-        isReviewSummaryPage;
+        isAddCommentsPage || isReviewSummaryPage ||
+        isCustomerCommentsPage || isGenerateReportPage || isGeneratedReportPage ||
+        isSharedFindingsPage || isShareFindingsPage || isEmployeeCommentsPage;
 }
 <body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
     @if (isAdminShellPage)
@@ -75,7 +79,7 @@
                     <a asp-controller="Comments" asp-action="ReviewComments"
                        class="admin-nav-link @(isCustomerCommentsPage ? "active" : "")">Customer Feedback</a>
                     <a asp-controller="RiskReviews" asp-action="SelectReview"
-                       class="admin-nav-link @(isGenerateReportPage ? "active" : "")">Generate Reports</a>
+                       class="admin-nav-link @(isGenerateReportPage || isGeneratedReportPage ? "active" : "")">Generate Reports</a>
                 }
 
                 @if (User.IsInRole("Customer"))

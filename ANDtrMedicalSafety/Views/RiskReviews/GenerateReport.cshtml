@@ -4,124 +4,100 @@
     ViewData["Title"] = "Risk Review Report";
 }
 
-<style>
-    @@media print {
-        header, footer, .no-print {
-            display: none !important;
-        }
+<link rel="stylesheet"
+      href="~/css/risk-review-report.css"
+      asp-append-version="true" />
 
-        body {
-            background-color: white;
-        }
-
-        tr {
-            break-inside: avoid;
-        }
-    }
-</style>
-
-<div class="container mt-4">
-
-    <div class="text-center mb-4">
-        <h2>Risk Review Report</h2>
-        <h5>ANDtr Medical Safety</h5>
-    </div>
-
-    <hr />
-
-    <h4>Risk Review Information</h4>
-
-    <div class="card mb-4">
-        <div class="card-body">
-
-            <p>
-                <strong>Review ID:</strong>
-                @Model.ReviewID
-            </p>
-
-            <p>
-                <strong>Review Title:</strong>
-                @Model.ReviewTitle
-            </p>
-
-            <p>
-                <strong>Review Date:</strong>
-                @Model.ReviewDate.ToString("yyyy-MM-dd")
-            </p>
-
-            <p>
-                <strong>Review Status:</strong>
-                @Model.ReviewStatus
-            </p>
-
+<div class="risk-report-page">
+    <header class="risk-report-heading">
+        <div>
+            <p class="risk-report-eyebrow">Employee workspace / Reporting</p>
+            <h1>Risk Review Report</h1>
+            <p>Organised findings and safety notice details for this review.</p>
         </div>
-    </div>
+        <span class="risk-report-status">@Model.ReviewStatus</span>
+    </header>
 
-    <h4>Risk Review Findings</h4>
-
-    @if (!Model.Findings.Any())
-    {
-        <div class="alert alert-info">
-            No findings available for this risk review.
+    <section class="risk-report-panel" aria-labelledby="report-details-title">
+        <div class="risk-report-section-heading">
+            <div>
+                <p class="risk-report-eyebrow">ANDtr Medical Safety</p>
+                <h2 id="report-details-title">@Model.ReviewTitle</h2>
+            </div>
+            <span class="risk-report-id">Review #@Model.ReviewID</span>
         </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
 
-                <thead class="table-dark">
-                    <tr>
-                        <th>Finding ID</th>
-                        <th>Safety Notice</th>
-                        <th>Device Name</th>
-                        <th>Manufacturer</th>
-                        <th>Finding Details</th>
-                        <th>Created Date</th>
-                    </tr>
-                </thead>
+        <dl class="risk-report-meta">
+            <div>
+                <dt>Review date</dt>
+                <dd>@Model.ReviewDate.ToString("dd MMM yyyy")</dd>
+            </div>
+            <div>
+                <dt>Status</dt>
+                <dd>@Model.ReviewStatus</dd>
+            </div>
+            <div>
+                <dt>Total findings</dt>
+                <dd>@Model.Findings.Count</dd>
+            </div>
+        </dl>
+    </section>
 
-                <tbody>
-                    @foreach (var finding in Model.Findings)
-                    {
-                        <tr>
-                            <td>@finding.FindingID</td>
-                            <td>@finding.NoticeTitle</td>
-                            <td>@finding.DeviceName</td>
-                            <td>@finding.Manufacturer</td>
-                            <td>@finding.FindingDetails</td>
-                            <td>
-                                @finding.CreatedDate.ToString("yyyy-MM-dd")
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-
-            </table>
+    <section class="risk-report-findings" aria-labelledby="report-findings-title">
+        <div class="risk-report-findings-heading">
+            <div>
+                <p class="risk-report-eyebrow">Report contents</p>
+                <h2 id="report-findings-title">Risk Review Findings</h2>
+            </div>
+            <span class="risk-report-count">@Model.Findings.Count @(Model.Findings.Count == 1 ? "finding" : "findings")</span>
         </div>
-    }
 
-    <p>
-        <strong>Total Findings:</strong>
-        @Model.Findings.Count
-    </p>
+        @if (!Model.Findings.Any())
+        {
+            <div class="risk-report-empty" role="status">
+                <h3>No findings available</h3>
+                <p>This risk review does not contain any findings to report.</p>
+            </div>
+        }
+        else
+        {
+            <div class="risk-report-list">
+                @foreach (var finding in Model.Findings)
+                {
+                    <article class="risk-report-finding">
+                        <header>
+                            <div>
+                                <p class="risk-report-eyebrow">Finding #@finding.FindingID</p>
+                                <h3>@finding.NoticeTitle</h3>
+                            </div>
+                            <time datetime="@finding.CreatedDate.ToString("yyyy-MM-dd")">
+                                @finding.CreatedDate.ToString("dd MMM yyyy")
+                            </time>
+                        </header>
 
-    <hr />
+                        <dl class="risk-report-device">
+                            <div>
+                                <dt>Device</dt>
+                                <dd>@finding.DeviceName</dd>
+                            </div>
+                            <div>
+                                <dt>Manufacturer</dt>
+                                <dd>@finding.Manufacturer</dd>
+                            </div>
+                        </dl>
 
-    <div class="no-print mt-3 mb-4">
+                        <section class="risk-report-details" aria-label="Finding details">
+                            <h4>Finding details</h4>
+                            <p>@finding.FindingDetails</p>
+                        </section>
+                    </article>
+                }
+            </div>
+        }
+    </section>
 
-        <button type="button"
-                class="btn btn-primary"
-                onclick="window.print()">
-            Print / Save as PDF
-        </button>
-
-        <a asp-controller="RiskReviews"
-           asp-action="SelectReview"
-           class="btn btn-secondary">
-            Back to Reviews
-        </a>
-
-    </div>
-
+    <nav class="risk-report-actions no-print" aria-label="Report actions">
+        <button type="button" class="risk-report-primary" onclick="window.print()">Print / Save as PDF</button>
+        <a asp-controller="RiskReviews" asp-action="SelectReview" class="risk-report-secondary">Back to Reviews</a>
+    </nav>
 </div>

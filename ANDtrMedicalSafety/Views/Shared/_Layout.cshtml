@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +12,7 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
+
     var isLoginPage = controller == "Account" && action == "Login";
     var isUsersPage = controller == "Users";
     var isDashboardPage = controller == "Home" && action == "Index";
@@ -20,10 +20,20 @@
     var isNewRiskReviewPage = controller == "RiskReview" && action == "SelectNotices";
     var isSavedReviewsPage = controller == "RiskReview" && action == "SavedReviews";
     var isViewFindingsPage = controller == "RiskReview" && action == "ViewFindings";
+    var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
+    var isGenerateReportPage = controller == "RiskReviews" && action == "SelectReview";
+    var isSharedFindingsPage = controller == "SharedFindings" && action == "Index";
+    var isShareFindingsPage = controller == "ShareFindings" && action == "Index";
+    var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
     var isAddCommentsPage = controller == "RiskReview" &&
         (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
     var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
-    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isViewFindingsPage || isAddCommentsPage || isReviewSummaryPage;
+
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage ||
+        isNewRiskReviewPage || isSavedReviewsPage || isViewFindingsPage ||
+        isCustomerCommentsPage || isGenerateReportPage || isSharedFindingsPage ||
+        isShareFindingsPage || isEmployeeCommentsPage || isAddCommentsPage ||
+        isReviewSummaryPage;
 }
 <body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
     @if (isAdminShellPage)
@@ -47,29 +57,37 @@
 
         <div class="admin-shell">
             <aside class="admin-sidebar" aria-label="Main navigation">
-                <a asp-controller="Home" asp-action="Index" class="admin-nav-link @(isDashboardPage ? "active" : "")">Dashboard</a>
+                <a asp-controller="Home" asp-action="Index"
+                   class="admin-nav-link @(isDashboardPage ? "active" : "")">Dashboard</a>
 
                 @if (User.IsInRole("Administrator"))
                 {
-                    <a asp-controller="Users" asp-action="Index" class="admin-nav-link @(isUsersPage ? "active" : "")">User Management</a>
+                    <a asp-controller="Users" asp-action="Index"
+                       class="admin-nav-link @(isUsersPage ? "active" : "")">User Management</a>
                 }
 
                 @if (User.IsInRole("Employee"))
                 {
-                    <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
-                    <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link @(isSavedReviewsPage || isViewFindingsPage ? "active" : "")">Saved Reviews</a>
-                    <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link">Customer Feedback</a>
-                    <a asp-controller="RiskReviews" asp-action="SelectReview" class="admin-nav-link">Generate Reports</a>
+                    <a asp-controller="RiskReview" asp-action="SelectNotices"
+                       class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
+                    <a asp-controller="RiskReview" asp-action="SavedReviews"
+                       class="admin-nav-link @(isSavedReviewsPage || isViewFindingsPage || isShareFindingsPage ? "active" : "")">Saved Reviews</a>
+                    <a asp-controller="Comments" asp-action="ReviewComments"
+                       class="admin-nav-link @(isCustomerCommentsPage ? "active" : "")">Customer Feedback</a>
+                    <a asp-controller="RiskReviews" asp-action="SelectReview"
+                       class="admin-nav-link @(isGenerateReportPage ? "active" : "")">Generate Reports</a>
                 }
 
                 @if (User.IsInRole("Customer"))
                 {
-                    <a asp-controller="SharedFindings" asp-action="Index" class="admin-nav-link">Shared Findings</a>
-                    <a asp-controller="EmployeeComments" asp-action="Index" class="admin-nav-link">Employee Comments</a>
-                    <a asp-controller="Comments" asp-action="SharedFindings" class="admin-nav-link">Comment on Findings</a>
+                    <a asp-controller="SharedFindings" asp-action="Index"
+                       class="admin-nav-link @(isSharedFindingsPage ? "active" : "")">Shared Findings</a>
+                    <a asp-controller="EmployeeComments" asp-action="Index"
+                       class="admin-nav-link @(isEmployeeCommentsPage ? "active" : "")">Employee Comments</a>
                 }
 
-                <a asp-controller="Home" asp-action="Privacy" class="admin-nav-link @(isPrivacyPage ? "active" : "")">Privacy</a>
+                <a asp-controller="Home" asp-action="Privacy"
+                   class="admin-nav-link @(isPrivacyPage ? "active" : "")">Privacy</a>
             </aside>
 
             <main role="main" class="admin-main">
@@ -93,7 +111,8 @@
                 <div class="container-fluid">
                     <a class="navbar-brand" asp-controller="Home" asp-action="Index">ANDtrMedicalSafety</a>
 
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon"></span>
                     </button>
 
@@ -114,7 +133,6 @@
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="SharedFindings" asp-action="Index">Shared Findings</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="EmployeeComments" asp-action="Index">Employee Comments</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Comments" asp-action="SharedFindings">Comment on Findings</a></li>
                             }
 
                             @if (User.IsInRole("Administrator"))

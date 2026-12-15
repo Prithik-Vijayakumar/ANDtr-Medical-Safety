@@ -19,10 +19,11 @@
     var isPrivacyPage = controller == "Home" && action == "Privacy";
     var isNewRiskReviewPage = controller == "RiskReview" && action == "SelectNotices";
     var isSavedReviewsPage = controller == "RiskReview" && action == "SavedReviews";
+    var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
     var isAddCommentsPage = controller == "RiskReview" &&
         (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
     var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
-    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isAddCommentsPage || isReviewSummaryPage;
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isCustomerCommentsPage || isAddCommentsPage || isReviewSummaryPage;
 }
 <body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
     @if (isAdminShellPage)
@@ -57,7 +58,7 @@
                 {
                     <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
                     <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link @(isSavedReviewsPage ? "active" : "")">Saved Reviews</a>
-                    <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link">Customer Feedback</a>
+                    <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link @(isCustomerCommentsPage ? "active" : "")">Customer Feedback</a>
                     <a asp-controller="RiskReviews" asp-action="SelectReview" class="admin-nav-link">Generate Reports</a>
                 }
 

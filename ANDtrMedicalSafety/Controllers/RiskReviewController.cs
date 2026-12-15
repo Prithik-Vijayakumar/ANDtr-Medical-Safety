@@ -1,9 +1,9 @@
+using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 namespace ANDtrMedicalSafety.Controllers
 {
@@ -44,11 +44,9 @@ namespace ANDtrMedicalSafety.Controllers
                 return BadRequest("Please select at least one safety notice.");
             }
 
-            var selectedNotices = await _context.SafetyNotices
-                .Where(n => selectedNoticeIds.Contains(n.NoticeID))
-                .ToListAsync();
+            var selectedNotices = await GetSelectedNoticesAsync(selectedNoticeIds);
 
-            if (selectedNotices.Count != selectedNoticeIds.Distinct().Count())
+            if (!IsValidNoticeSelection(selectedNoticeIds, selectedNotices))
             {
                 return BadRequest("Invalid safety notice selection.");
             }
@@ -59,134 +57,105 @@ namespace ANDtrMedicalSafety.Controllers
                 selectedNoticeIds
             });
         }
-// US08 - Add comments to selected safety notices
-[HttpGet]
-public async Task<IActionResult> AddComments(
-    string reviewTitle,
-    int[] selectedNoticeIds)
-{
-    if (string.IsNullOrWhiteSpace(reviewTitle))
-    {
-        return BadRequest("Please enter a risk review title.");
-    }
 
-    if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
-    {
-        return BadRequest("No safety notices were selected.");
-    }
-
-    var selectedNotices = await _context.SafetyNotices
-        .Where(n => selectedNoticeIds.Contains(n.NoticeID))
-        .ToListAsync();
-
-    if (selectedNotices.Count != selectedNoticeIds.Distinct().Count())
-    {
-        return BadRequest("Invalid safety notice selection.");
-    }
-
-    ViewBag.ReviewTitle = reviewTitle.Trim();
-    return View("SelectedNotices", selectedNotices);
-}
-
-[HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> AddComments(
-    string reviewTitle,
-    int[] selectedNoticeIds,
-    Dictionary<int, string> comments)
-{
-    if (string.IsNullOrWhiteSpace(reviewTitle))
-    {
-        return BadRequest("Please enter a risk review title.");
-    }
-
-    if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
-    {
-        return BadRequest("No safety notices were selected.");
-    }
-
-    var selectedNotices = await _context.SafetyNotices
-        .Where(notice => selectedNoticeIds.Contains(notice.NoticeID))
-        .ToListAsync();
-
-    if (selectedNotices.Count != selectedNoticeIds.Distinct().Count())
-    {
-        return BadRequest("Invalid safety notice selection.");
-    }
-
-    var noticeComments = new Dictionary<int, string>();
-
-    foreach (var notice in selectedNotices)
-    {
-        var comment = comments != null && comments.TryGetValue(notice.NoticeID, out var text)
-            ? text?.Trim() ?? string.Empty
-            : string.Empty;
-
-        if (comment.Length > 2000)
+        // US08 - Add comments to selected safety notices
+        [HttpGet]
+        public async Task<IActionResult> AddComments(
+            string reviewTitle,
+            int[] selectedNoticeIds)
         {
-            return BadRequest("Comments cannot exceed 2000 characters.");
+            if (string.IsNullOrWhiteSpace(reviewTitle))
+            {
+                return BadRequest("Please enter a risk review title.");
+            }
+
+            if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
+            {
+                return BadRequest("No safety notices were selected.");
+            }
+
+            var selectedNotices = await GetSelectedNoticesAsync(selectedNoticeIds);
+
+            if (!IsValidNoticeSelection(selectedNoticeIds, selectedNotices))
+            {
+                return BadRequest("Invalid safety notice selection.");
+            }
+
+            ViewBag.ReviewTitle = reviewTitle.Trim();
+            return View("SelectedNotices", selectedNotices);
         }
 
-        noticeComments[notice.NoticeID] = comment;
-    }
-
-    ViewBag.ReviewTitle = reviewTitle.Trim();
-    ViewBag.Comments = noticeComments;
-
-    return View("SelectedNotices", selectedNotices);
-}
-
-[HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> ReviewSummary(
-    string reviewTitle,
-    int[] selectedNoticeIds,
-    Dictionary<int, string> comments)
-{
-    if (string.IsNullOrWhiteSpace(reviewTitle))
-    {
-        return BadRequest("Please enter a risk review title.");
-    }
-
-    if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
-    {
-        return BadRequest("No safety notices were selected.");
-    }
-
-    var selectedNotices = await _context.SafetyNotices
-        .Where(n => selectedNoticeIds.Contains(n.NoticeID))
-        .ToListAsync();
-
-    if (selectedNotices.Count != selectedNoticeIds.Distinct().Count())
-    {
-        return BadRequest("Invalid safety notice selection.");
-    }
-
-    var noticeComments = new Dictionary<int, string>();
-
-    foreach (var notice in selectedNotices)
-    {
-        string comment = string.Empty;
-
-        if (comments != null &&
-            comments.TryGetValue(notice.NoticeID, out var text))
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComments(
+            string reviewTitle,
+            int[] selectedNoticeIds,
+            Dictionary<int, string> comments)
         {
-            comment = text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(reviewTitle))
+            {
+                return BadRequest("Please enter a risk review title.");
+            }
+
+            if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
+            {
+                return BadRequest("No safety notices were selected.");
+            }
+
+            var selectedNotices = await GetSelectedNoticesAsync(selectedNoticeIds);
+
+            if (!IsValidNoticeSelection(selectedNoticeIds, selectedNotices))
+            {
+                return BadRequest("Invalid safety notice selection.");
+            }
+
+            var noticeComments = NormalizeComments(selectedNotices, comments);
+            if (noticeComments.Values.Any(comment => comment.Length > 2000))
+            {
+                return BadRequest("Comments cannot exceed 2000 characters.");
+            }
+
+            ViewBag.ReviewTitle = reviewTitle.Trim();
+            ViewBag.Comments = noticeComments;
+
+            return View("SelectedNotices", selectedNotices);
         }
 
-        if (comment.Length > 2000)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReviewSummary(
+            string reviewTitle,
+            int[] selectedNoticeIds,
+            Dictionary<int, string> comments)
         {
-            return BadRequest("Comments cannot exceed 2000 characters.");
+            if (string.IsNullOrWhiteSpace(reviewTitle))
+            {
+                return BadRequest("Please enter a risk review title.");
+            }
+
+            if (selectedNoticeIds == null || selectedNoticeIds.Length == 0)
+            {
+                return BadRequest("No safety notices were selected.");
+            }
+
+            var selectedNotices = await GetSelectedNoticesAsync(selectedNoticeIds);
+
+            if (!IsValidNoticeSelection(selectedNoticeIds, selectedNotices))
+            {
+                return BadRequest("Invalid safety notice selection.");
+            }
+
+            var noticeComments = NormalizeComments(selectedNotices, comments);
+            if (noticeComments.Values.Any(comment => comment.Length > 2000))
+            {
+                return BadRequest("Comments cannot exceed 2000 characters.");
+            }
+
+            ViewBag.ReviewTitle = reviewTitle.Trim();
+            ViewBag.Comments = noticeComments;
+
+            return View("ReviewSummary", selectedNotices);
         }
-
-        noticeComments[notice.NoticeID] = comment;
-    }
-
-    ViewBag.ReviewTitle = reviewTitle.Trim();
-    ViewBag.Comments = noticeComments;
-
-    return View("ReviewSummary", selectedNotices);
-}
 
         // US09 - Save risk-review findings
         [HttpPost]
@@ -207,149 +176,140 @@ public async Task<IActionResult> ReviewSummary(
                 return BadRequest("No safety notices were selected.");
             }
 
-            var selectedNotices = await _context.SafetyNotices
-                .Where(n => selectedNoticeIds.Contains(n.NoticeID))
-                .ToListAsync();
+            var selectedNotices = await GetSelectedNoticesAsync(selectedNoticeIds);
 
-            if (selectedNotices.Count !=
-                selectedNoticeIds.Distinct().Count())
+            if (!IsValidNoticeSelection(selectedNoticeIds, selectedNotices))
             {
                 return BadRequest("Invalid safety notice selection.");
             }
 
+            var noticeComments = NormalizeComments(selectedNotices, comments);
+            if (noticeComments.Values.Any(comment => comment.Length > 2000))
+            {
+                return BadRequest("Comments cannot exceed 2000 characters.");
+            }
+
+            if (!TryGetCurrentEmployeeId(out var employeeId))
+            {
+                return Forbid();
+            }
+
+            using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            // Create risk review
+            var review = new RiskReview
+            {
+                ReviewTitle = reviewTitle.Trim(),
+                ReviewDate = DateTime.Now,
+                EmployeeID = employeeId,
+                ReviewStatus = "Saved"
+            };
+
+            _context.RiskReviews.Add(review);
+            await _context.SaveChangesAsync();
+
+            // Save findings and comments
             foreach (var notice in selectedNotices)
             {
-                if (comments != null &&
-                    comments.TryGetValue(notice.NoticeID, out var text)
-                    && text != null && text.Trim().Length > 2000)
+                var finding = new Finding
                 {
-                    return BadRequest(
-                        "Comments cannot exceed 2000 characters.");
+                    ReviewID = review.ReviewID,
+                    NoticeID = notice.NoticeID,
+                    FindingDetails = notice.Description,
+                    CreatedDate = DateTime.Now
+                };
+
+                _context.Findings.Add(finding);
+                await _context.SaveChangesAsync();
+
+                var commentText = noticeComments[notice.NoticeID];
+                if (!string.IsNullOrWhiteSpace(commentText))
+                {
+                    _context.Comments.Add(new Comment
+                    {
+                        FindingID = finding.FindingID,
+                        UserID = employeeId,
+                        CommentText = commentText,
+                        CommentDate = DateTime.Now
+                    });
                 }
             }
-if (!TryGetCurrentEmployeeId(out var employeeId))
-{
-    return Forbid();
-}
 
-using var transaction =
-    await _context.Database.BeginTransactionAsync();
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-// Create risk review
-var review = new RiskReview
-{
-    ReviewTitle = reviewTitle.Trim(),
-    ReviewDate = DateTime.Now,
-    EmployeeID = employeeId,
-    ReviewStatus = "Saved"
-};
+            TempData["SuccessMessage"] =
+                "Risk review saved successfully.";
 
-_context.RiskReviews.Add(review);
-await _context.SaveChangesAsync();
-
-// Save findings and comments
-foreach (var notice in selectedNotices)
-{
-    var finding = new Finding
-    {
-        ReviewID = review.ReviewID,
-        NoticeID = notice.NoticeID,
-        FindingDetails = notice.Description,
-        CreatedDate = DateTime.Now
-    };
-
-    _context.Findings.Add(finding);
-    await _context.SaveChangesAsync();
-
-    if (comments != null &&
-        comments.TryGetValue(notice.NoticeID, out var text)
-        && !string.IsNullOrWhiteSpace(text))
-    {
-        var comment = new Comment
-        {
-            FindingID = finding.FindingID,
-            UserID = employeeId,
-            CommentText = text.Trim(),
-            CommentDate = DateTime.Now
-        };
-
-        _context.Comments.Add(comment);
-    }
-}
-
-await _context.SaveChangesAsync();
-await transaction.CommitAsync();
-
-TempData["SuccessMessage"] =
-    "Risk review saved successfully.";
-
-return RedirectToAction("SelectNotices");
-
+            return RedirectToAction("SelectNotices");
         }
-// US09 - Retrieve saved risk reviews
-[HttpGet]
-public async Task<IActionResult> SavedReviews()
-{
-    if (!TryGetCurrentEmployeeId(out var employeeId))
-    {
-        return Forbid();
-    }
 
-    var reviews = await _context.RiskReviews
-        .Where(r => r.EmployeeID == employeeId
-                 && r.ReviewStatus == "Saved")
-        .OrderByDescending(r => r.ReviewDate)
-        .ToListAsync();
+        // US09 - Retrieve saved risk reviews
+        [HttpGet]
+        public async Task<IActionResult> SavedReviews()
+        {
+            if (!TryGetCurrentEmployeeId(out var employeeId))
+            {
+                return Forbid();
+            }
 
-    return View(reviews);
-}
-// US09 - View saved findings and comments
-[HttpGet]
-public async Task<IActionResult> ViewFindings(int id)
-{
-    if (!TryGetCurrentEmployeeId(out var employeeId))
-    {
-        return Forbid();
-    }
+            var reviews = await _context.RiskReviews
+                .Where(r => r.EmployeeID == employeeId
+                         && r.ReviewStatus == "Saved")
+                .OrderByDescending(r => r.ReviewDate)
+                .ToListAsync();
 
-    var review = await _context.RiskReviews
-        .FirstOrDefaultAsync(r => r.ReviewID == id
-            && r.EmployeeID == employeeId
-            && r.ReviewStatus == "Saved");
+            return View(reviews);
+        }
 
-    if (review == null)
-    {
-        return NotFound();
-    }
+        // US09 - View saved findings and comments
+        [HttpGet]
+        public async Task<IActionResult> ViewFindings(int id)
+        {
+            if (!TryGetCurrentEmployeeId(out var employeeId))
+            {
+                return Forbid();
+            }
 
-    var findings = await _context.Findings
-        .Where(f => f.ReviewID == id)
-        .ToListAsync();
+            var review = await _context.RiskReviews
+                .FirstOrDefaultAsync(r => r.ReviewID == id
+                    && r.EmployeeID == employeeId
+                    && r.ReviewStatus == "Saved");
 
-    var noticeIds = findings
-        .Select(f => f.NoticeID)
-        .ToList();
+            if (review == null)
+            {
+                return NotFound();
+            }
 
-    var notices = await _context.SafetyNotices
-        .Where(n => noticeIds.Contains(n.NoticeID))
-        .ToListAsync();
+            var findings = await _context.Findings
+                .Where(f => f.ReviewID == id)
+                .ToListAsync();
 
-    var findingIds = findings
-        .Select(f => f.FindingID)
-        .ToList();
+            var noticeIds = findings
+                .Select(f => f.NoticeID)
+                .ToList();
 
-    var comments = await _context.Comments
-        .Where(c => findingIds.Contains(c.FindingID)
-            && c.UserID == employeeId)
-        .ToListAsync();
+            var notices = await _context.SafetyNotices
+                .Where(n => noticeIds.Contains(n.NoticeID))
+                .ToListAsync();
 
-    ViewBag.Review = review;
-    ViewBag.Findings = findings;
-    ViewBag.Notices = notices;
-    ViewBag.Comments = comments;
+            var findingIds = findings
+                .Select(f => f.FindingID)
+                .ToList();
 
-    return View();
-}
+            var comments = await _context.Comments
+                .Where(c => findingIds.Contains(c.FindingID)
+                    && c.UserID == employeeId)
+                .ToListAsync();
+
+            ViewBag.Review = review;
+            ViewBag.Findings = findings;
+            ViewBag.Notices = notices;
+            ViewBag.Comments = comments;
+
+            return View();
+        }
 
         // US15 - Generate a downloadable CSV report for a saved risk review
         [HttpGet]
@@ -428,11 +388,38 @@ public async Task<IActionResult> ViewFindings(int id)
             return File(bytes, "text/csv; charset=utf-8", fileName);
         }
 
+        private Task<List<SafetyNotice>> GetSelectedNoticesAsync(int[] selectedNoticeIds)
+        {
+            return _context.SafetyNotices
+                .Where(notice => selectedNoticeIds.Contains(notice.NoticeID))
+                .ToListAsync();
+        }
+
+        private static bool IsValidNoticeSelection(
+            int[] selectedNoticeIds,
+            IReadOnlyCollection<SafetyNotice> selectedNotices)
+        {
+            return selectedNotices.Count == selectedNoticeIds.Distinct().Count();
+        }
+
+        private static Dictionary<int, string> NormalizeComments(
+            IEnumerable<SafetyNotice> selectedNotices,
+            Dictionary<int, string>? comments)
+        {
+            return selectedNotices.ToDictionary(
+                notice => notice.NoticeID,
+                notice => comments != null
+                    && comments.TryGetValue(notice.NoticeID, out var comment)
+                    ? comment?.Trim() ?? string.Empty
+                    : string.Empty);
+        }
+
         private static string EscapeCsv(string? value)
         {
             var escaped = (value ?? string.Empty).Replace("\"", "\"\"");
             return $"\"{escaped}\"";
         }
+
         private bool TryGetCurrentEmployeeId(out int employeeId)
         {
             return int.TryParse(

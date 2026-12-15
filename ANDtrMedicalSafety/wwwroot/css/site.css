@@ -446,7 +446,7 @@ body { margin-bottom: 60px; }
     .privacy-card-grid { grid-template-columns: minmax(0, 1fr); }
     .privacy-card { min-height: auto; }
 }
-/* Keep the Privacy layout intact when this feature is integrated. */
+/* Privacy page layout overrides. */
 .privacy-page-layout { width: min(100%, 1120px); margin: 0 auto; padding: 18px 0 38px; }
 .privacy-page-layout .privacy-hero { display: flex; align-items: center; gap: 22px; margin-bottom: 38px; padding: 32px 38px; border: 1px solid #dbe4ee; border-radius: 14px; background: linear-gradient(115deg, #fff 0%, #f7fafd 70%, #edf4fa 100%); box-shadow: 0 10px 28px rgba(24, 43, 68, .05); }
 .privacy-page-layout .privacy-hero-icon { display: grid; width: 64px; height: 64px; flex: 0 0 64px; place-items: center; border: 1px solid #d5e2ef; border-radius: 14px; background: #eaf1f8; color: #315f8a; }

@@ -26,15 +26,15 @@ namespace ANDtrMedicalSafety.Controllers
             ViewData["CurrentFilter"] = searchTerm;
 
             var usersQuery = from u in _context.Users
-                        join r in _context.Roles on u.RoleID equals r.RoleID
-                        select new UserListItemViewModel
-                        {
-                            UserID = u.UserID,
-                            FullName = u.FullName,
-                            Email = u.Email,
-                            RoleName = r.RoleName,
-                            IsActive = u.IsActive
-                        };
+                             join r in _context.Roles on u.RoleID equals r.RoleID
+                             select new UserListItemViewModel
+                             {
+                                 UserID = u.UserID,
+                                 FullName = u.FullName,
+                                 Email = u.Email,
+                                 RoleName = r.RoleName,
+                                 IsActive = u.IsActive
+                             };
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {

@@ -22,11 +22,12 @@
     var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
     var isGenerateReportPage = controller == "RiskReviews" && action == "SelectReview";
     var isSharedFindingsPage = controller == "SharedFindings" && action == "Index";
+    var isShareFindingsPage = controller == "ShareFindings" && action == "Index";
     var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
     var isAddCommentsPage = controller == "RiskReview" &&
         (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
     var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
-    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isCustomerCommentsPage || isGenerateReportPage || isSharedFindingsPage || isEmployeeCommentsPage || isAddCommentsPage || isReviewSummaryPage;
+    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage || isNewRiskReviewPage || isSavedReviewsPage || isCustomerCommentsPage || isGenerateReportPage || isSharedFindingsPage || isShareFindingsPage || isEmployeeCommentsPage || isAddCommentsPage || isReviewSummaryPage;
 }
 <body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
     @if (isAdminShellPage)
@@ -60,7 +61,7 @@
                 @if (User.IsInRole("Employee"))
                 {
                     <a asp-controller="RiskReview" asp-action="SelectNotices" class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
-                    <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link @(isSavedReviewsPage ? "active" : "")">Saved Reviews</a>
+                    <a asp-controller="RiskReview" asp-action="SavedReviews" class="admin-nav-link @(isSavedReviewsPage || isShareFindingsPage ? "active" : "")">Saved Reviews</a>
                     <a asp-controller="Comments" asp-action="ReviewComments" class="admin-nav-link @(isCustomerCommentsPage ? "active" : "")">Customer Feedback</a>
                     <a asp-controller="RiskReviews" asp-action="SelectReview" class="admin-nav-link @(isGenerateReportPage ? "active" : "")">Generate Reports</a>
                 }

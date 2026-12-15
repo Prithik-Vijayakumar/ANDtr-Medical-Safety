@@ -16,7 +16,7 @@ namespace ANDtrMedicalSafety.Controllers
             _context = context;
         }
       
-        [HttpGet]
+        [HttpGet("/RiskReviews/GenerateReport")]
         public async Task<IActionResult> SelectReview()
         {
             if (User.Identity?.IsAuthenticated != true)

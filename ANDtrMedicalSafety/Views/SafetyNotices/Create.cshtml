@@ -1,0 +1,28 @@
+@model ANDtrMedicalSafety.ViewModels.SafetyNoticeFormViewModel
+
+@{
+    ViewData["Title"] = "Add Safety Notice";
+}
+
+<div class="user-form-page">
+    <div class="user-form-heading">
+        <p class="users-eyebrow">Administration</p>
+        <h1>Add Safety Notice</h1>
+        <p class="users-description">New notices are available to employees as soon as they are saved.</p>
+    </div>
+
+    <section class="user-form-card" aria-label="New safety notice">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="user-form-validation" role="alert"></div>
+            <partial name="_NoticeFields" model="Model" />
+            <div class="user-form-actions">
+                <button type="submit" class="btn users-add-button">Save Notice</button>
+                <a asp-action="Index" class="btn users-cancel-button">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

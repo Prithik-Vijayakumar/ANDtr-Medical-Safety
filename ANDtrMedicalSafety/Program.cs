@@ -1,4 +1,5 @@
 using ANDtrMedicalSafety.Data;
+using ANDtrMedicalSafety.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -11,6 +12,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IPermissionService, PermissionService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -42,6 +45,7 @@ using (var scope = app.Services.CreateScope())
     dbContext.Database.Migrate();
     ApplicationDbContext.SeedDefaultUsersAndRoles(dbContext);
     ApplicationDbContext.SeedSafetyNotices(dbContext);
+    PermissionSeeder.Seed(dbContext);
 }
 
 if (!app.Environment.IsDevelopment())

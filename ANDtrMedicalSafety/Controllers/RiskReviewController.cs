@@ -1,3 +1,4 @@
+﻿using ANDtrMedicalSafety.Services;
 using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
@@ -7,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    [Authorize(Roles = "Employee")]
+    [Authorize]
+    [RequireFunction(AppFunctions.RiskReviews)]
     public class RiskReviewController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -22,6 +24,7 @@ namespace ANDtrMedicalSafety.Controllers
         public async Task<IActionResult> SelectNotices()
         {
             var notices = await _context.SafetyNotices
+                .Where(n => !n.IsArchived)
                 .OrderByDescending(n => n.NoticeDate)
                 .ToListAsync();
 
@@ -391,7 +394,7 @@ namespace ANDtrMedicalSafety.Controllers
         private Task<List<SafetyNotice>> GetSelectedNoticesAsync(int[] selectedNoticeIds)
         {
             return _context.SafetyNotices
-                .Where(notice => selectedNoticeIds.Contains(notice.NoticeID))
+                .Where(notice => selectedNoticeIds.Contains(notice.NoticeID) && !notice.IsArchived)
                 .ToListAsync();
         }
 

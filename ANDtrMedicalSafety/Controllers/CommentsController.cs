@@ -1,3 +1,4 @@
+﻿using ANDtrMedicalSafety.Services;
 using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
@@ -18,7 +19,8 @@ namespace ANDtrMedicalSafety.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Employee")]
+        [Authorize]
+        [RequireFunction(AppFunctions.CustomerFeedback)]
         public async Task<IActionResult> ReviewComments()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -60,7 +62,8 @@ namespace ANDtrMedicalSafety.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Customer")]
+        [Authorize]
+        [RequireFunction(AppFunctions.CommentOnFindings)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddComment(int findingId, string commentText)
         {

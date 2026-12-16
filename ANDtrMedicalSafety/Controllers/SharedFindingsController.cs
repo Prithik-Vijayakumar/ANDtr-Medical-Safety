@@ -1,4 +1,6 @@
-﻿using ANDtrMedicalSafety.Data;
+﻿using ANDtrMedicalSafety.Models;
+using ANDtrMedicalSafety.Services;
+using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +9,8 @@ using System.Security.Claims;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    [Authorize(Roles = "Customer")]
+    [Authorize]
+    [RequireFunction(AppFunctions.SharedFindings)]
     public class SharedFindingsController : Controller
     {
         private readonly ApplicationDbContext _context;

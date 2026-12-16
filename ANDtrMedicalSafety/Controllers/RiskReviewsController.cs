@@ -1,4 +1,6 @@
-﻿using ANDtrMedicalSafety.Data;
+﻿using Microsoft.AspNetCore.Authorization;
+using ANDtrMedicalSafety.Services;
+using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
 using ANDtrMedicalSafety.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -7,6 +9,8 @@ using System.Security.Claims;
 
 namespace ANDtrMedicalSafety.Controllers
 {
+    [Authorize]
+    [RequireFunction(AppFunctions.ReportsAndSharing)]
     public class RiskReviewsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -22,11 +26,6 @@ namespace ANDtrMedicalSafety.Controllers
             if (User.Identity?.IsAuthenticated != true)
             {
                 return Unauthorized();
-            }
-
-            if (!User.IsInRole("Employee"))
-            {
-                return StatusCode(403);
             }
 
             var userId = User.FindFirstValue(
@@ -51,11 +50,6 @@ namespace ANDtrMedicalSafety.Controllers
             if (User.Identity?.IsAuthenticated != true)
             {
                 return Unauthorized();
-            }
-
-            if (!User.IsInRole("Employee"))
-            {
-                return StatusCode(403);
             }
 
             var userId = User.FindFirstValue(

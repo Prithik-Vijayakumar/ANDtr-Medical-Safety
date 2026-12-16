@@ -128,6 +128,30 @@ namespace ANDtrMedicalSafety.Migrations
                     b.ToTable("Roles");
                 });
 
+            modelBuilder.Entity("ANDtrMedicalSafety.Models.RolePermission", b =>
+                {
+                    b.Property<int>("RolePermissionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RolePermissionID"));
+
+                    b.Property<string>("FunctionKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("RoleID")
+                        .HasColumnType("int");
+
+                    b.HasKey("RolePermissionID");
+
+                    b.HasIndex("RoleID", "FunctionKey")
+                        .IsUnique();
+
+                    b.ToTable("RolePermissions");
+                });
+
             modelBuilder.Entity("ANDtrMedicalSafety.Models.SafetyNotice", b =>
                 {
                     b.Property<int>("NoticeID")
@@ -143,6 +167,12 @@ namespace ANDtrMedicalSafety.Migrations
                     b.Property<string>("DeviceName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModified")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Manufacturer")
                         .IsRequired()
@@ -260,6 +290,15 @@ namespace ANDtrMedicalSafety.Migrations
                     b.HasOne("ANDtrMedicalSafety.Models.User", null)
                         .WithMany()
                         .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ANDtrMedicalSafety.Models.RolePermission", b =>
+                {
+                    b.HasOne("ANDtrMedicalSafety.Models.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

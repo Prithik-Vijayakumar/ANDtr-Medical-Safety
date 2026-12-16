@@ -1,0 +1,154 @@
+@using ANDtrMedicalSafety.Models
+@model ANDtrMedicalSafety.ViewModels.DataSetIndexViewModel
+
+@{
+    ViewData["Title"] = "Device Data Set";
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.SearchTerm) ||
+                    !string.IsNullOrWhiteSpace(Model.RecallType) ||
+                    !string.IsNullOrWhiteSpace(Model.Manufacturer) ||
+                    Model.Status != "all";
+}
+
+<div class="users-page">
+    <header class="users-heading">
+        <div>
+            <p class="users-eyebrow">Administration</p>
+            <h1>Medical Device Data Set</h1>
+            <p class="users-description">Keep the safety and recall data accurate. Archived notices are hidden from new risk reviews.</p>
+        </div>
+        <div class="dataset-header-actions">
+            <a asp-action="Import" class="users-cancel-button">Import CSV</a>
+            <a asp-action="Export" asp-route-status="@Model.Status" class="users-cancel-button">Export CSV</a>
+            <a asp-controller="SafetyNotices" asp-action="Create" class="users-add-button"><span aria-hidden="true">+</span> Add Notice</a>
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="users-alert" role="status">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning users-alert" role="alert">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="stat-cards">
+        <div class="stat-card"><span class="stat-value">@Model.TotalCount</span><span class="stat-label">Total notices</span></div>
+        <div class="stat-card"><span class="stat-value">@Model.ActiveCount</span><span class="stat-label">Published</span></div>
+        <div class="stat-card"><span class="stat-value">@Model.ArchivedCount</span><span class="stat-label">Archived</span></div>
+        <div class="stat-card @(Model.IncompleteCount + Model.DuplicateCount > 0 ? "is-warning" : "")">
+            <span class="stat-value">@(Model.IncompleteCount + Model.DuplicateCount)</span>
+            <span class="stat-label">Need attention</span>
+        </div>
+    </div>
+
+    @if (Model.IncompleteCount > 0 || Model.DuplicateCount > 0)
+    {
+        <div class="alert alert-warning users-alert" role="alert">
+            Data check:
+            @if (Model.IncompleteCount > 0) { <span>@Model.IncompleteCount notice(s) have a blank required field. </span> }
+            @if (Model.DuplicateCount > 0) { <span>@Model.DuplicateCount notice(s) share the same title, device and date with another notice. </span> }
+            Open them with <strong>Edit</strong> to correct or archive them.
+        </div>
+    }
+
+    <section class="users-card" aria-label="Safety notices in the data set">
+        <form asp-action="Index" method="get" class="users-search dataset-filters">
+            <div class="users-search-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                       placeholder="Search title, device or manufacturer..." />
+            </div>
+            <select name="recallType" class="form-select dataset-select" aria-label="Recall type">
+                <option value="">All recall types</option>
+                @foreach (var type in NoticeRules.RecallTypes)
+                {
+                    <option value="@type" selected="@(Model.RecallType == type)">@type</option>
+                }
+            </select>
+            <select name="manufacturer" class="form-select dataset-select" aria-label="Manufacturer">
+                <option value="">All manufacturers</option>
+                @foreach (var maker in Model.Manufacturers)
+                {
+                    <option value="@maker" selected="@(Model.Manufacturer == maker)">@maker</option>
+                }
+            </select>
+            <select name="status" class="form-select dataset-select" aria-label="Status">
+                <option value="all" selected="@(Model.Status == "all")">All statuses</option>
+                <option value="active" selected="@(Model.Status == "active")">Published</option>
+                <option value="archived" selected="@(Model.Status == "archived")">Archived</option>
+            </select>
+            <button type="submit" class="users-search-button">Filter</button>
+            <a asp-action="Index" class="users-clear-link">Clear</a>
+        </form>
+
+        <form asp-action="BulkAction" method="post">
+            <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+            <input type="hidden" name="recallType" value="@Model.RecallType" />
+            <input type="hidden" name="manufacturer" value="@Model.Manufacturer" />
+            <input type="hidden" name="status" value="@Model.Status" />
+
+            <div class="dataset-bulkbar">
+                <span>With selected:</span>
+                <button type="submit" name="action" value="archive" class="btn users-status-button">Archive</button>
+                <button type="submit" name="action" value="restore" class="btn users-status-button">Restore</button>
+            </div>
+
+            <div class="users-table-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="dataset-check"><input type="checkbox" id="select-all" aria-label="Select all notices" /></th>
+                            <th scope="col">Notice</th>
+                            <th scope="col">Manufacturer</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Recall type</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="users-actions-heading">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Notices.Any())
+                        {
+                            @foreach (var notice in Model.Notices)
+                            {
+                                <tr>
+                                    <td class="dataset-check"><input type="checkbox" name="selectedIds" value="@notice.NoticeID" class="row-check" aria-label="Select @notice.Title" /></td>
+                                    <td class="users-name">@notice.Title<br /><small class="dataset-device">@notice.DeviceName</small></td>
+                                    <td>@notice.Manufacturer</td>
+                                    <td>@notice.NoticeDate.ToString("dd MMM yyyy")</td>
+                                    <td><span class="users-role">@notice.RecallType</span></td>
+                                    <td><span class="users-status @(notice.IsArchived ? "is-inactive" : "is-active")">@(notice.IsArchived ? "Archived" : "Published")</span></td>
+                                    <td class="users-actions">
+                                        <a asp-controller="SafetyNotices" asp-action="Edit" asp-route-id="@notice.NoticeID" class="btn users-edit-button">Edit</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="users-empty">@(hasFilter ? "No notices match your filters." : "The data set is empty. Import a CSV file or add a notice.")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+        <div class="users-card-footer">Showing @Model.Notices.Count of @Model.TotalCount notices</div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var all = document.getElementById('select-all');
+            if (!all) { return; }
+            all.addEventListener('change', function () {
+                document.querySelectorAll('.row-check').forEach(function (box) { box.checked = all.checked; });
+            });
+        })();
+    </script>
+}

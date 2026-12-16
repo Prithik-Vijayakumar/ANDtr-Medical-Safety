@@ -1,0 +1,44 @@
+@model ANDtrMedicalSafety.ViewModels.SafetyNoticeDeleteViewModel
+
+@{
+    ViewData["Title"] = "Delete Safety Notice";
+}
+
+<div class="user-form-page">
+    <div class="user-form-heading">
+        <p class="users-eyebrow">Administration</p>
+        <h1>Delete Safety Notice</h1>
+    </div>
+
+    <section class="user-form-card" aria-label="Confirm delete">
+        <dl class="delete-summary">
+            <dt>Title</dt><dd>@Model.Notice.Title</dd>
+            <dt>Device</dt><dd>@Model.Notice.DeviceName</dd>
+            <dt>Manufacturer</dt><dd>@Model.Notice.Manufacturer</dd>
+            <dt>Notice date</dt><dd>@Model.Notice.NoticeDate.ToString("dd MMM yyyy")</dd>
+            <dt>Recall type</dt><dd>@Model.Notice.RecallType</dd>
+        </dl>
+
+        @if (Model.FindingCount > 0)
+        {
+            <div class="alert alert-warning" role="alert">
+                This notice is used in @Model.FindingCount risk-review finding(s), so it cannot be deleted.
+                Archive it instead to hide it from new risk reviews.
+            </div>
+            <div class="user-form-actions">
+                <a asp-controller="DeviceDataSet" asp-action="Index" asp-route-searchTerm="@Model.Notice.Title" class="btn users-add-button">Go to Data Set</a>
+                <a asp-action="Index" class="btn users-cancel-button">Back</a>
+            </div>
+        }
+        else
+        {
+            <p>This permanently removes the notice. This cannot be undone.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Notice.NoticeID" method="post">
+                <div class="user-form-actions">
+                    <button type="submit" class="btn users-add-button delete-confirm">Yes, delete notice</button>
+                    <a asp-action="Index" class="btn users-cancel-button">Cancel</a>
+                </div>
+            </form>
+        }
+    </section>
+</div>

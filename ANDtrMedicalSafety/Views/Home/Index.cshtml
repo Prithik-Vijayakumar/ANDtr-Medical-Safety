@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "Dashboard";
     var roleName = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
 }
@@ -112,7 +112,7 @@
                 </div>
                 <p>Manage accounts and their access to the platform.</p>
             </div>
-            <div class="dashboard-card-grid dashboard-card-grid-single">
+            <div class="dashboard-card-grid">
                 <a asp-controller="Users" asp-action="Index" class="dashboard-card dashboard-card-primary">
                     <span class="dashboard-card-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 3 18.5V20M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.5a3.5 3.5 0 0 1 0 6.8M17 14h1a4 4 0 0 1 4 4v2" /></svg>
@@ -122,6 +122,27 @@
                         <span>Create accounts, find users, and manage access roles.</span>
                     </span>
                     <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="Roles" asp-action="Index" class="dashboard-card">
+                    <span class="dashboard-card-content">
+                        <strong>Roles &amp; Permissions</strong>
+                        <span>Choose which functions each role can use.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+                <a asp-controller="DeviceDataSet" asp-action="Index" class="dashboard-card">
+                    <span class="dashboard-card-content">
+                        <strong>Device Data Set</strong>
+                        <span>Import, export, archive and check recall data.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+                <a asp-controller="SafetyNotices" asp-action="Index" class="dashboard-card">
+                    <span class="dashboard-card-content">
+                        <strong>Safety Notices</strong>
+                        <span>Add, update and remove safety notices.</span>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">&rarr;</span>
                 </a>
             </div>
         </section>

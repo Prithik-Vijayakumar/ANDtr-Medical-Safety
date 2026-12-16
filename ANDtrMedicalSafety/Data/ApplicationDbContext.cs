@@ -19,6 +19,7 @@ namespace ANDtrMedicalSafety.Data
         public DbSet<Finding> Findings { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<SharedFinding> SharedFindings { get; set; }
+        public DbSet<RolePermission> RolePermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -83,6 +84,21 @@ namespace ANDtrMedicalSafety.Data
                 .WithMany()
                 .HasForeignKey(s => s.CustomerID)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            // US4 - Role permissions
+            modelBuilder.Entity<RolePermission>().HasKey(p => p.RolePermissionID);
+            modelBuilder.Entity<RolePermission>()
+                .Property(p => p.FunctionKey)
+                .HasMaxLength(100)
+                .IsRequired();
+            modelBuilder.Entity<RolePermission>()
+                .HasOne<Role>()
+                .WithMany()
+                .HasForeignKey(p => p.RoleID)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<RolePermission>()
+                .HasIndex(p => new { p.RoleID, p.FunctionKey })
+                .IsUnique();
         }
 
         public static string HashPassword(string password)

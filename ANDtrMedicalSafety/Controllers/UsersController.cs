@@ -1,3 +1,4 @@
+﻿using ANDtrMedicalSafety.Services;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
 using System.ComponentModel.DataAnnotations;
@@ -10,7 +11,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    [Authorize(Roles = "Administrator")]
+    [Authorize]
+    [RequireFunction(AppFunctions.UserManagement)]
     public class UsersController : Controller
     {
         private readonly ApplicationDbContext _context;

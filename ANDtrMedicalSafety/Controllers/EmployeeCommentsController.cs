@@ -1,4 +1,6 @@
-﻿using ANDtrMedicalSafety.Data;
+﻿using ANDtrMedicalSafety.Models;
+using ANDtrMedicalSafety.Services;
+using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +9,8 @@ using System.Security.Claims;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    [Authorize(Roles = "Customer")]
+    [Authorize]
+    [RequireFunction(AppFunctions.EmployeeComments)]
     public class EmployeeCommentsController : Controller
     {
         private readonly ApplicationDbContext _context;

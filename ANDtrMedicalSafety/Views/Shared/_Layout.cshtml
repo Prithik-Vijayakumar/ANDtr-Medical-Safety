@@ -1,3 +1,5 @@
+﻿@inject ANDtrMedicalSafety.Services.IPermissionService Permissions
+@using ANDtrMedicalSafety.Models
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +9,7 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-tools.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ANDtrMedicalSafety.styles.css" asp-append-version="true" />
 </head>
 @{
@@ -33,7 +36,12 @@
     var isShareFindingsPage = controller == "ShareFindings" && action == "Index";
     var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
 
-    var isAdminShellPage = isUsersPage || isDashboardPage || isPrivacyPage ||
+    var isRolesPage = controller == "Roles";
+    var isDataSetPage = controller == "DeviceDataSet";
+    var isNoticesPage = controller == "SafetyNotices";
+    var allowed = await Permissions.GetAllowedFunctionsAsync(User);
+
+    var isAdminShellPage = isRolesPage || isDataSetPage || isNoticesPage || isUsersPage || isDashboardPage || isPrivacyPage ||
         isNewRiskReviewPage || isSavedReviewsPage || isViewFindingsPage ||
         isAddCommentsPage || isReviewSummaryPage ||
         isCustomerCommentsPage || isGenerateReportPage || isGeneratedReportPage ||
@@ -64,28 +72,58 @@
                 <a asp-controller="Home" asp-action="Index"
                    class="admin-nav-link @(isDashboardPage ? "active" : "")">Dashboard</a>
 
-                @if (User.IsInRole("Administrator"))
+                @if (allowed.Contains(AppFunctions.UserManagement))
                 {
                     <a asp-controller="Users" asp-action="Index"
                        class="admin-nav-link @(isUsersPage ? "active" : "")">User Management</a>
                 }
 
-                @if (User.IsInRole("Employee"))
+                @if (allowed.Contains(AppFunctions.RoleManagement))
+                {
+                    <a asp-controller="Roles" asp-action="Index"
+                       class="admin-nav-link @(isRolesPage ? "active" : "")">Roles &amp; Permissions</a>
+                }
+
+                @if (allowed.Contains(AppFunctions.DeviceDataSet))
+                {
+                    <a asp-controller="DeviceDataSet" asp-action="Index"
+                       class="admin-nav-link @(isDataSetPage ? "active" : "")">Device Data Set</a>
+                }
+
+                @if (allowed.Contains(AppFunctions.SafetyNotices))
+                {
+                    <a asp-controller="SafetyNotices" asp-action="Index"
+                       class="admin-nav-link @(isNoticesPage ? "active" : "")">Safety Notices</a>
+                }
+
+                @if (allowed.Contains(AppFunctions.RiskReviews))
                 {
                     <a asp-controller="RiskReview" asp-action="SelectNotices"
                        class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
+                }
+                @if (allowed.Contains(AppFunctions.RiskReviews))
+                {
                     <a asp-controller="RiskReview" asp-action="SavedReviews"
                        class="admin-nav-link @(isSavedReviewsPage || isViewFindingsPage || isShareFindingsPage ? "active" : "")">Saved Reviews</a>
+                }
+                @if (allowed.Contains(AppFunctions.CustomerFeedback))
+                {
                     <a asp-controller="Comments" asp-action="ReviewComments"
                        class="admin-nav-link @(isCustomerCommentsPage ? "active" : "")">Customer Feedback</a>
+                }
+                @if (allowed.Contains(AppFunctions.ReportsAndSharing))
+                {
                     <a asp-controller="RiskReviews" asp-action="SelectReview"
                        class="admin-nav-link @(isGenerateReportPage || isGeneratedReportPage ? "active" : "")">Generate Reports</a>
                 }
 
-                @if (User.IsInRole("Customer"))
+                @if (allowed.Contains(AppFunctions.SharedFindings))
                 {
                     <a asp-controller="SharedFindings" asp-action="Index"
                        class="admin-nav-link @(isSharedFindingsPage ? "active" : "")">Shared Findings</a>
+                }
+                @if (allowed.Contains(AppFunctions.EmployeeComments))
+                {
                     <a asp-controller="EmployeeComments" asp-action="Index"
                        class="admin-nav-link @(isEmployeeCommentsPage ? "active" : "")">Employee Comments</a>
                 }
@@ -125,23 +163,47 @@
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
 
-                            @if (User.IsInRole("Employee"))
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SelectNotices">New Risk Review</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SavedReviews">Saved Reviews</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Comments" asp-action="ReviewComments">Review Customer Comments</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReviews" asp-action="SelectReview">Generate Reports</a></li>
-                            }
+                                @if (allowed.Contains(AppFunctions.RiskReviews))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SelectNotices">New Risk Review</a></li>
+                                }
+                                @if (allowed.Contains(AppFunctions.RiskReviews))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SavedReviews">Saved Reviews</a></li>
+                                }
+                                @if (allowed.Contains(AppFunctions.CustomerFeedback))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="Comments" asp-action="ReviewComments">Review Customer Comments</a></li>
+                                }
+                                @if (allowed.Contains(AppFunctions.ReportsAndSharing))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReviews" asp-action="SelectReview">Generate Reports</a></li>
+                                }
 
-                            @if (User.IsInRole("Customer"))
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="SharedFindings" asp-action="Index">Shared Findings</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="EmployeeComments" asp-action="Index">Employee Comments</a></li>
-                            }
+                                @if (allowed.Contains(AppFunctions.SharedFindings))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="SharedFindings" asp-action="Index">Shared Findings</a></li>
+                                }
+                                @if (allowed.Contains(AppFunctions.EmployeeComments))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="EmployeeComments" asp-action="Index">Employee Comments</a></li>
+                                }
 
-                            @if (User.IsInRole("Administrator"))
+                                @if (allowed.Contains(AppFunctions.UserManagement))
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="Users" asp-action="Index">User Management</a></li>
+                                }
+                            @if (allowed.Contains(AppFunctions.RoleManagement))
                             {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Users" asp-action="Index">User Management</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Roles" asp-action="Index">Roles &amp; Permissions</a></li>
+                            }
+                            @if (allowed.Contains(AppFunctions.DeviceDataSet))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="DeviceDataSet" asp-action="Index">Device Data Set</a></li>
+                            }
+                            @if (allowed.Contains(AppFunctions.SafetyNotices))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="SafetyNotices" asp-action="Index">Safety Notices</a></li>
                             }
                         </ul>
 

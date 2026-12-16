@@ -1,0 +1,58 @@
+@model ANDtrMedicalSafety.ViewModels.ImportResultViewModel
+
+@{
+    ViewData["Title"] = "Import Notices";
+}
+
+<div class="user-form-page">
+    <div class="user-form-heading">
+        <p class="users-eyebrow">Administration</p>
+        <h1>Import Safety Notices</h1>
+        <p class="users-description">Upload a CSV file to add many notices at once. Rows that already exist are skipped.</p>
+    </div>
+
+    @if (Model.Completed)
+    {
+        <div class="users-alert" role="status">
+            Import finished: @Model.ImportedCount notice(s) added, @Model.SkippedDuplicateCount duplicate(s) skipped.
+        </div>
+    }
+    else if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-warning users-alert" role="alert">
+            <strong>@Model.Errors[0]</strong>
+            @if (Model.Errors.Count > 1)
+            {
+                <ul class="import-errors">
+                    @foreach (var error in Model.Errors.Skip(1).Take(50))
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+                @if (Model.Errors.Count > 51)
+                {
+                    <p>...and @(Model.Errors.Count - 51) more.</p>
+                }
+            }
+        </div>
+    }
+
+    <section class="user-form-card" aria-label="Upload CSV">
+        <form asp-action="Import" method="post" enctype="multipart/form-data">
+            <div class="user-form-field">
+                <label for="csvFile" class="form-label">CSV file</label>
+                <input type="file" id="csvFile" name="csvFile" accept=".csv" class="form-control" />
+                <div class="user-form-help">
+                    Columns: Title, Description, DeviceName, Manufacturer, NoticeDate (2026-01-31 or 31/01/2026), RecallType.
+                    Maximum 2 MB and 1000 rows. If any row is invalid nothing is imported.
+                </div>
+            </div>
+
+            <div class="user-form-actions">
+                <button type="submit" class="btn users-add-button">Import</button>
+                <a asp-action="Template" class="btn users-cancel-button">Download template</a>
+                <a asp-action="Index" class="btn users-cancel-button">Back to data set</a>
+            </div>
+        </form>
+    </section>
+</div>

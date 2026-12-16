@@ -1,6 +1,4 @@
-﻿@inject ANDtrMedicalSafety.Services.IPermissionService Permissions
-@using ANDtrMedicalSafety.Models
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -9,238 +7,41 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/admin-tools.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ANDtrMedicalSafety.styles.css" asp-append-version="true" />
 </head>
-@{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-    var action = ViewContext.RouteData.Values["action"]?.ToString();
-
-    var isLoginPage = controller == "Account" && action == "Login";
-    var isUsersPage = controller == "Users";
-    var isDashboardPage = controller == "Home" && action == "Index";
-    var isPrivacyPage = controller == "Home" && action == "Privacy";
-
-    var isNewRiskReviewPage = controller == "RiskReview" && action == "SelectNotices";
-    var isSavedReviewsPage = controller == "RiskReview" && action == "SavedReviews";
-    var isViewFindingsPage = controller == "RiskReview" && action == "ViewFindings";
-    var isAddCommentsPage = controller == "RiskReview" &&
-        (action == "AddComments" || action == "AddSelectedNotices" || action == "SelectedNotices");
-    var isReviewSummaryPage = controller == "RiskReview" && action == "ReviewSummary";
-
-    var isCustomerCommentsPage = controller == "Comments" && action == "ReviewComments";
-    var isGenerateReportPage = controller == "RiskReviews" && action == "SelectReview";
-    var isGeneratedReportPage = controller == "RiskReviews" && action == "GenerateReport";
-
-    var isSharedFindingsPage = controller == "SharedFindings" && action == "Index";
-    var isShareFindingsPage = controller == "ShareFindings" && action == "Index";
-    var isEmployeeCommentsPage = controller == "EmployeeComments" && action == "Index";
-
-    var isRolesPage = controller == "Roles";
-    var isDataSetPage = controller == "DeviceDataSet";
-    var isNoticesPage = controller == "SafetyNotices";
-    var allowed = await Permissions.GetAllowedFunctionsAsync(User);
-
-    var isAdminShellPage = isRolesPage || isDataSetPage || isNoticesPage || isUsersPage || isDashboardPage || isPrivacyPage ||
-        isNewRiskReviewPage || isSavedReviewsPage || isViewFindingsPage ||
-        isAddCommentsPage || isReviewSummaryPage ||
-        isCustomerCommentsPage || isGenerateReportPage || isGeneratedReportPage ||
-        isSharedFindingsPage || isShareFindingsPage || isEmployeeCommentsPage;
-}
-<body class="@(isLoginPage ? "login-layout" : isAdminShellPage ? "admin-layout" : "app-layout")">
-    @if (isAdminShellPage)
-    {
-        <header class="admin-topbar">
-            <a class="admin-wordmark" asp-controller="Home" asp-action="Index">ANDtr</a>
-            <div class="admin-account">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <span class="admin-role-label">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button type="submit" class="admin-logout">Logout</button>
-                    </form>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login" class="admin-logout">Sign in</a>
-                }
-            </div>
-        </header>
-
-        <div class="admin-shell">
-            <aside class="admin-sidebar" aria-label="Main navigation">
-                <a asp-controller="Home" asp-action="Index"
-                   class="admin-nav-link @(isDashboardPage ? "active" : "")">Dashboard</a>
-
-                @if (allowed.Contains(AppFunctions.UserManagement))
-                {
-                    <a asp-controller="Users" asp-action="Index"
-                       class="admin-nav-link @(isUsersPage ? "active" : "")">User Management</a>
-                }
-
-                @if (allowed.Contains(AppFunctions.RoleManagement))
-                {
-                    <a asp-controller="Roles" asp-action="Index"
-                       class="admin-nav-link @(isRolesPage ? "active" : "")">Roles &amp; Permissions</a>
-                }
-
-                @if (allowed.Contains(AppFunctions.DeviceDataSet))
-                {
-                    <a asp-controller="DeviceDataSet" asp-action="Index"
-                       class="admin-nav-link @(isDataSetPage ? "active" : "")">Device Data Set</a>
-                }
-
-                @if (allowed.Contains(AppFunctions.SafetyNotices))
-                {
-                    <a asp-controller="SafetyNotices" asp-action="Index"
-                       class="admin-nav-link @(isNoticesPage ? "active" : "")">Safety Notices</a>
-                }
-
-                @if (allowed.Contains(AppFunctions.RiskReviews))
-                {
-                    <a asp-controller="RiskReview" asp-action="SelectNotices"
-                       class="admin-nav-link @(isNewRiskReviewPage || isAddCommentsPage || isReviewSummaryPage ? "active" : "")">New Risk Review</a>
-                }
-                @if (allowed.Contains(AppFunctions.RiskReviews))
-                {
-                    <a asp-controller="RiskReview" asp-action="SavedReviews"
-                       class="admin-nav-link @(isSavedReviewsPage || isViewFindingsPage || isShareFindingsPage ? "active" : "")">Saved Reviews</a>
-                }
-                @if (allowed.Contains(AppFunctions.CustomerFeedback))
-                {
-                    <a asp-controller="Comments" asp-action="ReviewComments"
-                       class="admin-nav-link @(isCustomerCommentsPage ? "active" : "")">Customer Feedback</a>
-                }
-                @if (allowed.Contains(AppFunctions.ReportsAndSharing))
-                {
-                    <a asp-controller="RiskReviews" asp-action="SelectReview"
-                       class="admin-nav-link @(isGenerateReportPage || isGeneratedReportPage ? "active" : "")">Generate Reports</a>
-                }
-
-                @if (allowed.Contains(AppFunctions.SharedFindings))
-                {
-                    <a asp-controller="SharedFindings" asp-action="Index"
-                       class="admin-nav-link @(isSharedFindingsPage ? "active" : "")">Shared Findings</a>
-                }
-                @if (allowed.Contains(AppFunctions.EmployeeComments))
-                {
-                    <a asp-controller="EmployeeComments" asp-action="Index"
-                       class="admin-nav-link @(isEmployeeCommentsPage ? "active" : "")">Employee Comments</a>
-                }
-
-                <a asp-controller="Home" asp-action="Privacy"
-                   class="admin-nav-link @(isPrivacyPage ? "active" : "")">Privacy</a>
-            </aside>
-
-            <main role="main" class="admin-main">
-                @RenderBody()
-            </main>
-        </div>
-
-        <footer class="admin-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
-    }
-    else if (isLoginPage)
-    {
-        <div class="login-content">
-            <main role="main">@RenderBody()</main>
-        </div>
-        <footer class="login-footer">&copy; 2026 ANDtr Medical Device Safety</footer>
-    }
-    else
-    {
-        <header>
-            <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-                <div class="container-fluid">
-                    <a class="navbar-brand" asp-controller="Home" asp-action="Index">ANDtrMedicalSafety</a>
-
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-
-                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                        <ul class="navbar-nav flex-grow-1">
-                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a></li>
-                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
-
-                                @if (allowed.Contains(AppFunctions.RiskReviews))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SelectNotices">New Risk Review</a></li>
-                                }
-                                @if (allowed.Contains(AppFunctions.RiskReviews))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReview" asp-action="SavedReviews">Saved Reviews</a></li>
-                                }
-                                @if (allowed.Contains(AppFunctions.CustomerFeedback))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="Comments" asp-action="ReviewComments">Review Customer Comments</a></li>
-                                }
-                                @if (allowed.Contains(AppFunctions.ReportsAndSharing))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="RiskReviews" asp-action="SelectReview">Generate Reports</a></li>
-                                }
-
-                                @if (allowed.Contains(AppFunctions.SharedFindings))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="SharedFindings" asp-action="Index">Shared Findings</a></li>
-                                }
-                                @if (allowed.Contains(AppFunctions.EmployeeComments))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="EmployeeComments" asp-action="Index">Employee Comments</a></li>
-                                }
-
-                                @if (allowed.Contains(AppFunctions.UserManagement))
-                                {
-                                    <li class="nav-item"><a class="nav-link text-dark" asp-controller="Users" asp-action="Index">User Management</a></li>
-                                }
-                            @if (allowed.Contains(AppFunctions.RoleManagement))
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Roles" asp-action="Index">Roles &amp; Permissions</a></li>
-                            }
-                            @if (allowed.Contains(AppFunctions.DeviceDataSet))
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="DeviceDataSet" asp-action="Index">Device Data Set</a></li>
-                            }
-                            @if (allowed.Contains(AppFunctions.SafetyNotices))
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="SafetyNotices" asp-action="Index">Safety Notices</a></li>
-                            }
-                        </ul>
-
-                        <ul class="navbar-nav">
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <li class="nav-item d-flex align-items-center me-3">
-                                    <span class="text-muted small">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
-                                </li>
-                                <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
-                                    </form>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="nav-item"><a class="btn btn-outline-dark btn-sm" asp-controller="Account" asp-action="Login">Login</a></li>
-                            }
-                        </ul>
-                    </div>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ANDtrMedicalSafety</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
                 </div>
-            </nav>
-        </header>
-
-        <div class="container">
-            <main role="main" class="pb-3">@RenderBody()</main>
-        </div>
-
-        <footer class="border-top footer text-muted">
-            <div class="container">
-                &copy; 2026 - ANDtrMedicalSafety -
-                <a asp-controller="Home" asp-action="Privacy">Privacy</a>
             </div>
-        </footer>
-    }
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
 
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - ANDtrMedicalSafety - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

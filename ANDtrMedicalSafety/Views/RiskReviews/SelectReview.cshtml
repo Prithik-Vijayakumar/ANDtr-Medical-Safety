@@ -1,0 +1,71 @@
+﻿@model IEnumerable<ANDtrMedicalSafety.Models.RiskReview>
+
+@{
+    ViewData["Title"] = "Select Risk Review";
+    var reviews = Model.ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/select-review.css"
+      asp-append-version="true" />
+
+<div class="select-report-page">
+    <header class="select-report-heading">
+        <p class="select-report-eyebrow">Employee workspace / Reporting</p>
+        <h1>Select Risk Review</h1>
+        <p>Choose one of your saved risk reviews to generate an organised report.</p>
+    </header>
+
+    <section class="select-report-panel" aria-labelledby="report-reviews-title">
+        <div class="select-report-panel-heading">
+            <div>
+                <h2 id="report-reviews-title">Reviews available for reporting</h2>
+                <p>Select a review to view its findings and prepare the report.</p>
+            </div>
+            @if (reviews.Count > 0)
+            {
+                <span class="select-report-count">@reviews.Count @(reviews.Count == 1 ? "review" : "reviews")</span>
+            }
+        </div>
+
+        @if (reviews.Count == 0)
+        {
+            <div class="select-report-empty">
+                <div class="select-report-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" /></svg>
+                </div>
+                <h3>No risk reviews available</h3>
+                <p>Save a risk review first. It will appear here when it is ready to report.</p>
+                <a asp-controller="RiskReview" asp-action="SavedReviews" class="select-report-link">View Saved Reviews</a>
+            </div>
+        }
+        else
+        {
+            <div class="select-report-list">
+                @foreach (var review in reviews)
+                {
+                    <article class="select-report-card">
+                        <header class="select-report-card-header">
+                            <div>
+                                <p class="select-report-card-kicker">Review #@review.ReviewID</p>
+                                <h3>@review.ReviewTitle</h3>
+                            </div>
+                            <span class="select-report-status">@review.ReviewStatus</span>
+                        </header>
+
+                        <p class="select-report-date">Review date: @review.ReviewDate.ToString("dd MMM yyyy")</p>
+
+                        <div class="select-report-card-actions">
+                            <a asp-controller="RiskReviews"
+                               asp-action="GenerateReport"
+                               asp-route-id="@review.ReviewID"
+                               class="select-report-link">
+                                Generate Report <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

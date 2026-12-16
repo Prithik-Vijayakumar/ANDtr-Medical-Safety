@@ -1,0 +1,274 @@
+﻿/* Risk Review Pages - US07 */
+
+.risk-review-page {
+    --rr-primary: #0f766e;
+    --rr-navy: #16334b;
+    --rr-muted: #64748b;
+    --rr-border: #e2e8f0;
+    background-color: #f1f5f9;
+    border-radius: 16px;
+    padding: 30px;
+    margin: 25px auto;
+    max-width: 1200px;
+    color: var(--rr-navy);
+}
+
+/* Page heading */
+
+.rr-breadcrumb {
+    font-size: 13px;
+    color: var(--rr-muted);
+    margin-bottom: 12px;
+}
+
+.rr-heading {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.rr-subtitle {
+    color: var(--rr-muted);
+    font-size: 15px;
+    margin-bottom: 25px;
+}
+
+/* Workflow indicator */
+
+.rr-steps {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.rr-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--rr-muted);
+    font-size: 14px;
+}
+
+.rr-step-number {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.rr-step.active {
+    color: var(--rr-primary);
+    font-weight: 600;
+}
+
+    .rr-step.active .rr-step-number {
+        background: var(--rr-primary);
+        color: white;
+    }
+
+.rr-step-line {
+    flex: 1;
+    height: 2px;
+    background: #cbd5e1;
+}
+
+/* Main content panel */
+
+.rr-panel {
+    background: white;
+    border: 1px solid var(--rr-border);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.rr-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.rr-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+    .rr-input:focus {
+        outline: 2px solid var(--rr-primary);
+        outline-offset: 2px;
+    }
+
+/* Safety notice cards */
+
+.rr-section-heading {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 25px 0 15px;
+}
+
+.rr-notice-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    margin-bottom: 12px;
+    border: 1px solid var(--rr-border);
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+    .rr-notice-card:hover {
+        background: #f8fafc;
+        border-color: var(--rr-primary);
+    }
+
+    .rr-notice-card:has(input:checked) {
+        background: #f0fdfa;
+        border-color: var(--rr-primary);
+    }
+
+    .rr-notice-card input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--rr-primary);
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+.rr-notice-info {
+    flex: 1;
+}
+
+.rr-notice-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.rr-notice-meta {
+    color: var(--rr-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.rr-notice-type {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Buttons and selection counter */
+
+.rr-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rr-border);
+    flex-wrap: wrap;
+}
+
+.rr-selection-count {
+    color: var(--rr-primary);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.rr-btn-primary {
+    background: var(--rr-primary);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+    .rr-btn-primary:hover {
+        background: #115e59;
+        color: white;
+    }
+
+.rr-btn-secondary {
+    background: #e2e8f0;
+    color: var(--rr-navy);
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .rr-btn-secondary:hover {
+        background: #cbd5e1;
+        color: var(--rr-navy);
+    }
+
+/* Selected notices summary */
+
+.rr-success {
+    background: #ecfdf5;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.rr-summary {
+    background: #f8fafc;
+    border: 1px solid var(--rr-border);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+    .risk-review-page {
+        padding: 15px;
+    }
+
+    .rr-panel {
+        padding: 15px;
+    }
+
+    .rr-heading {
+        font-size: 24px;
+    }
+
+    .rr-notice-card {
+        flex-wrap: wrap;
+    }
+
+    .rr-step-line {
+        display: none;
+    }
+
+    .rr-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rr-btn-primary,
+    .rr-btn-secondary {
+        text-align: center;
+    }
+}

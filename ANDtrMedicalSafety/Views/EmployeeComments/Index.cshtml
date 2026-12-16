@@ -1,0 +1,67 @@
+@model IEnumerable<ANDtrMedicalSafety.ViewModels.EmployeeCommentViewModel>
+
+@{
+    ViewData["Title"] = "Employee Comments";
+    var comments = Model.ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/employee-comments.css"
+      asp-append-version="true" />
+
+<div class="employee-comments-page">
+    <header class="employee-comments-heading">
+        <p class="employee-comments-eyebrow">Customer workspace / Safety information</p>
+        <h1>Employee Comments</h1>
+        <p>Read the review team’s analysis associated with findings shared with you.</p>
+    </header>
+
+    <section class="employee-comments-panel" aria-labelledby="employee-comments-list-title">
+        <div class="employee-comments-panel-heading">
+            <div>
+                <h2 id="employee-comments-list-title">Review team analysis</h2>
+                <p>Comments are shown with the finding they explain.</p>
+            </div>
+            <span class="employee-comments-count">@comments.Count @(comments.Count == 1 ? "comment" : "comments")</span>
+        </div>
+
+        @if (comments.Count == 0)
+        {
+            <div class="employee-comments-empty">
+                <div class="employee-comments-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z" /><path d="M8 9h8M8 13h5" /></svg>
+                </div>
+                <h3>No employee comments yet</h3>
+                <p>Comments related to findings shared with you will appear here when available.</p>
+                <a asp-controller="SharedFindings" asp-action="Index" class="employee-comments-link">View Shared Findings</a>
+            </div>
+        }
+        else
+        {
+            <div class="employee-comments-list">
+                @foreach (var item in comments)
+                {
+                    <article class="employee-comment-card">
+                        <header class="employee-comment-header">
+                            <div>
+                                <p class="employee-comment-kicker">Finding #@item.FindingID</p>
+                                <h3>Employee analysis</h3>
+                            </div>
+                            <time datetime="@item.CommentDate.ToString("O")">@item.CommentDate.ToString("dd MMM yyyy, hh:mm tt")</time>
+                        </header>
+
+                        <section class="employee-comment-finding" aria-label="Finding details">
+                            <h4>Finding details</h4>
+                            <p>@item.FindingDetails</p>
+                        </section>
+
+                        <blockquote class="employee-comment-text">
+                            <p>@item.CommentText</p>
+                            <footer>@item.EmployeeName</footer>
+                        </blockquote>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,80 @@
+@model IEnumerable<ANDtrMedicalSafety.Models.RiskReview>
+
+@{
+    ViewData["Title"] = "Saved Risk Reviews";
+    var savedReviews = Model.ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+<link rel="stylesheet"
+      href="~/css/saved-reviews.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page saved-reviews-page">
+    <header class="saved-reviews-heading">
+        <p class="saved-reviews-eyebrow">Employee workspace / Risk management</p>
+        <h1>Saved Risk Reviews</h1>
+        <p>Open a review to revisit its findings or download a report.</p>
+    </header>
+
+    <section class="saved-reviews-panel" aria-labelledby="saved-reviews-list-title">
+        <div class="saved-reviews-panel-heading">
+            <div>
+                <h2 id="saved-reviews-list-title">Your saved reviews</h2>
+                <p>Saved findings are grouped under their risk review.</p>
+            </div>
+            @if (savedReviews.Count > 0)
+            {
+                <span class="saved-reviews-count">@savedReviews.Count @(savedReviews.Count == 1 ? "review" : "reviews")</span>
+            }
+        </div>
+
+        @if (savedReviews.Count == 0)
+        {
+            <div class="saved-reviews-empty">
+                <div class="saved-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H5zM8 4v6h9V4M8 20v-6h9v6" /></svg>
+                </div>
+                <h3>No saved reviews yet</h3>
+                <p>When you save a risk review, its findings will appear here for you to revisit.</p>
+                <a asp-controller="RiskReview" asp-action="SelectNotices" class="saved-primary-link">Create New Risk Review</a>
+            </div>
+        }
+        else
+        {
+            <div class="saved-reviews-list">
+                @foreach (var review in savedReviews)
+                {
+                    <article class="saved-review-card">
+                        <header class="saved-review-header">
+                            <div>
+                                <p class="saved-review-kicker">Review #@review.ReviewID</p>
+                                <h3>@review.ReviewTitle</h3>
+                            </div>
+                            <span class="saved-review-status">@review.ReviewStatus</span>
+                        </header>
+
+                        <p class="saved-review-date">Saved @review.ReviewDate.ToString("dd MMM yyyy")</p>
+
+                        <div class="saved-review-actions">
+                            <a asp-controller="RiskReview"
+                               asp-action="ViewFindings"
+                               asp-route-id="@review.ReviewID"
+                               class="saved-view-link">View Findings</a>
+                            <a asp-controller="RiskReview"
+                               asp-action="GenerateReport"
+                               asp-route-id="@review.ReviewID"
+                               class="saved-report-link">Download CSV report</a>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="saved-reviews-footer">
+                <a asp-controller="RiskReview" asp-action="SelectNotices" class="saved-primary-link">Create New Risk Review</a>
+            </div>
+        }
+    </section>
+</div>

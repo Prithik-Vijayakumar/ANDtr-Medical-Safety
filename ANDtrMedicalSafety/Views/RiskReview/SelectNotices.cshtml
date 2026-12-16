@@ -1,0 +1,162 @@
+﻿@model IEnumerable<ANDtrMedicalSafety.Models.SafetyNotice>
+
+@{
+    ViewData["Title"] = "Select Safety Notices";
+}
+
+<link rel="stylesheet"
+      href="~/css/risk-review.css"
+      asp-append-version="true" />
+<link rel="stylesheet"
+      href="~/css/select-notices.css"
+      asp-append-version="true" />
+
+<div class="risk-review-page select-notices-page">
+
+    <div class="rr-breadcrumb">
+        Risk Management / New Risk Review
+    </div>
+
+    <h1 class="rr-heading">Select Safety Notices</h1>
+
+    <p class="rr-subtitle">
+        Create a risk review by selecting relevant
+        medical device safety notices.
+    </p>
+
+    <div class="rr-steps">
+
+        <div class="rr-step active" aria-current="step">
+            <span class="rr-step-number">1</span>
+            Select Notices
+        </div>
+
+        <div class="rr-step-line"></div>
+
+        <div class="rr-step">
+            <span class="rr-step-number">2</span>
+            Add Comments
+        </div>
+
+        <div class="rr-step-line"></div>
+
+        <div class="rr-step">
+            <span class="rr-step-number">3</span>
+            Save Review
+        </div>
+
+    </div>
+
+    <div class="rr-panel">
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                No safety notices are available.
+            </div>
+        }
+        else
+        {
+            <form asp-controller="RiskReview"
+                  asp-action="AddSelectedNotices"
+                  method="post">
+
+                <label for="reviewTitle" class="rr-label">
+                    Risk Review Title
+                </label>
+
+                <input type="text"
+                       id="reviewTitle"
+                       name="reviewTitle"
+                       class="rr-input"
+                       placeholder="Enter risk review title"
+                       required />
+
+                <h2 class="rr-section-heading">
+                    Available Safety Notices (@Model.Count())
+                </h2>
+
+                @foreach (var notice in Model)
+                {
+                    <label class="rr-notice-card">
+
+                        <input type="checkbox"
+                               name="selectedNoticeIds"
+                               value="@notice.NoticeID" />
+
+                        <span class="rr-notice-info">
+
+                            <span class="rr-notice-title d-block">
+                                @notice.Title
+                            </span>
+
+                            <span class="rr-notice-meta d-block">
+                                Device: @notice.DeviceName
+                                <br />
+                                Manufacturer: @notice.Manufacturer
+                                <br />
+                                Published:
+                                @notice.NoticeDate.ToString("dd MMM yyyy")
+                            </span>
+
+                        </span>
+
+                        <span class="rr-notice-type">
+                            @notice.RecallType
+                        </span>
+
+                    </label>
+                }
+
+                <div class="rr-actions">
+
+                    <span id="selectionCount"
+                          class="rr-selection-count"
+                          aria-live="polite">
+                        0 notices selected
+                    </span>
+
+                    <button type="submit"
+                            class="rr-btn-primary">
+                        Add Selected Notices &rarr;
+                    </button>
+
+                </div>
+
+            </form>
+        }
+
+    </div>
+
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll(
+        'input[name="selectedNoticeIds"]'
+    );
+
+    const selectionCount =
+        document.getElementById("selectionCount");
+
+    function updateSelectionCount() {
+
+        if (!selectionCount) return;
+
+        const count = document.querySelectorAll(
+            'input[name="selectedNoticeIds"]:checked'
+        ).length;
+
+        selectionCount.textContent =
+            count + (count === 1
+                ? " notice selected"
+                : " notices selected");
+    }
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener(
+            "change", updateSelectionCount
+        );
+    });
+
+    updateSelectionCount();
+</script>

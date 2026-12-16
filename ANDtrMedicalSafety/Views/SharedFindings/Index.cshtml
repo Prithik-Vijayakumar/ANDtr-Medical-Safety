@@ -1,0 +1,110 @@
+@model IEnumerable<ANDtrMedicalSafety.ViewModels.SharedFindingViewModel>
+
+@{
+    ViewData["Title"] = "Shared Findings";
+    var findings = Model.ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/shared-findings.css"
+      asp-append-version="true" />
+
+<div class="shared-findings-page">
+    <header class="shared-findings-heading">
+        <p class="shared-findings-eyebrow">Customer workspace / Safety information</p>
+        <h1>Shared Findings</h1>
+        <p>Review medical device safety findings shared with your account.</p>
+    </header>
+
+    <section class="shared-findings-panel" aria-labelledby="shared-findings-list-title">
+        <div class="shared-findings-panel-heading">
+            <div>
+                <h2 id="shared-findings-list-title">Findings shared with you</h2>
+                <p>Read the review team’s findings and add feedback when needed.</p>
+            </div>
+            <span class="shared-findings-count">@findings.Count @(findings.Count == 1 ? "finding" : "findings")</span>
+        </div>
+
+        @if (findings.Count == 0)
+        {
+            <div class="shared-findings-empty">
+                <div class="shared-findings-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H5zM8 4v6h9V4M8 20v-6h9v6" /></svg>
+                </div>
+                <h3>No findings shared yet</h3>
+                <p>When an employee shares a safety finding with your account, it will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="shared-findings-toolbar">
+                <p>Have feedback on a finding?</p>
+                <a asp-controller="EmployeeComments" asp-action="Index" class="shared-findings-secondary-link">View Employee Comments</a>
+            </div>
+
+            <div class="shared-findings-list">
+                @foreach (var finding in findings)
+                {
+                    <article class="shared-finding-card">
+                        <header class="shared-finding-header">
+                            <div>
+                                <p class="shared-finding-kicker">Safety finding</p>
+                                <h3>@finding.NoticeTitle</h3>
+                            </div>
+                            <time class="shared-finding-date" datetime="@finding.SharedDate.ToString("yyyy-MM-dd")">
+                                Shared @finding.SharedDate.ToString("dd MMM yyyy")
+                            </time>
+                        </header>
+
+                        <dl class="shared-finding-details">
+                            <div>
+                                <dt>Medical device</dt>
+                                <dd>@finding.DeviceName</dd>
+                            </div>
+                            <div>
+                                <dt>Manufacturer</dt>
+                                <dd>@finding.Manufacturer</dd>
+                            </div>
+                        </dl>
+
+                        <section class="shared-finding-description" aria-label="Finding details">
+                            <h4>Finding details</h4>
+                            <p>@finding.FindingDetails</p>
+                        </section>
+
+                        <section class="shared-finding-analysis" aria-label="Employee analysis">
+                            <h4>Employee analysis</h4>
+                            @if (finding.EmployeeComments.Any())
+                            {
+                                <div class="shared-finding-comments">
+                                    @foreach (var comment in finding.EmployeeComments)
+                                    {
+                                        <article class="shared-finding-comment">
+                                            <header>
+                                                <strong>@comment.EmployeeName</strong>
+                                                <time datetime="@comment.CommentDate.ToString("yyyy-MM-ddTHH:mm:ss")">@comment.CommentDate.ToString("dd MMM yyyy HH:mm")</time>
+                                            </header>
+                                            <p>@comment.CommentText</p>
+                                        </article>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="shared-finding-no-comments">No employee comments were included.</p>
+                            }
+                        </section>
+
+                        <form asp-controller="Comments" asp-action="AddComment" method="post" class="shared-finding-feedback">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="findingId" value="@finding.FindingID" />
+                            <label for="comment_@finding.FindingID">Your feedback</label>
+                            <textarea id="comment_@finding.FindingID" name="commentText" rows="3" maxlength="2000" required placeholder="Write a comment about this finding..."></textarea>
+                            <button type="submit" class="shared-findings-primary-link">Submit Feedback</button>
+                        </form>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

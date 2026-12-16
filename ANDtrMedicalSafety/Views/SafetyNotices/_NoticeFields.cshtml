@@ -1,0 +1,49 @@
+@using ANDtrMedicalSafety.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model ANDtrMedicalSafety.ViewModels.SafetyNoticeFormViewModel
+
+<div class="user-form-field">
+    <label asp-for="Title" class="form-label">Title</label>
+    <input asp-for="Title" class="form-control" maxlength="@NoticeRules.TitleMax" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="user-form-field">
+    <label asp-for="DeviceName" class="form-label"></label>
+    <input asp-for="DeviceName" class="form-control" maxlength="@NoticeRules.DeviceNameMax" />
+    <span asp-validation-for="DeviceName" class="text-danger"></span>
+</div>
+
+<div class="user-form-field">
+    <label asp-for="Manufacturer" class="form-label">Manufacturer</label>
+    <input asp-for="Manufacturer" class="form-control" maxlength="@NoticeRules.ManufacturerMax" />
+    <span asp-validation-for="Manufacturer" class="text-danger"></span>
+</div>
+
+<div class="user-form-field">
+    <label asp-for="NoticeDate" class="form-label"></label>
+    <input asp-for="NoticeDate" type="date" class="form-control" />
+    <span asp-validation-for="NoticeDate" class="text-danger"></span>
+</div>
+
+<div class="user-form-field">
+    <label asp-for="RecallType" class="form-label"></label>
+    <select asp-for="RecallType" asp-items="@(new SelectList(NoticeRules.RecallTypes))" class="form-select">
+        <option value="">Select recall type</option>
+    </select>
+    <span asp-validation-for="RecallType" class="text-danger"></span>
+</div>
+
+<div class="user-form-field">
+    <label asp-for="Description" class="form-label">Description</label>
+    <textarea asp-for="Description" class="form-control" rows="6" maxlength="@NoticeRules.DescriptionMax"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+    <div class="user-form-help">Include what the problem is, what the manufacturer is doing, and the source link.</div>
+</div>
+
+<div class="user-form-field notice-archive-field">
+    <label class="notice-archive-label">
+        <input asp-for="IsArchived" type="checkbox" />
+        <span>@Html.DisplayNameFor(m => m.IsArchived)</span>
+    </label>
+</div>

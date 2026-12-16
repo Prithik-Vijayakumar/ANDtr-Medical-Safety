@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    // US4 - As an Admin I want to control user access to functions, so each user
-    // only sees the functions that are suitable for their role.
+    // Lets administrators configure which application functions each role can use.
     [Authorize]
     [RequireFunction(AppFunctions.RoleManagement)]
     public class RolesController : Controller

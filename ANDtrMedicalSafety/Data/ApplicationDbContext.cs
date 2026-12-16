@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using ANDtrMedicalSafety.Models;
 using Microsoft.EntityFrameworkCore;
@@ -85,7 +85,7 @@ namespace ANDtrMedicalSafety.Data
                 .HasForeignKey(s => s.CustomerID)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            // US4 - Role permissions
+            // Role permissions
             modelBuilder.Entity<RolePermission>().HasKey(p => p.RolePermissionID);
             modelBuilder.Entity<RolePermission>()
                 .Property(p => p.FunctionKey)

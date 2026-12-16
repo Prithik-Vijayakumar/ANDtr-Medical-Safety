@@ -34,7 +34,7 @@ namespace ANDtrMedicalSafety.ViewModels
 
         public bool IsGranted { get; set; }
 
-        /// <summary>True when the function cannot be removed (Administrator's core functions).</summary>
+        // True when administrators cannot remove this function.
         public bool IsLocked { get; set; }
     }
 }

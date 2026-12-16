@@ -10,8 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    // US5 - As an Admin I want to control the medical device safety and recall
-    // data set so that users have access to correct information.
+    // Lets administrators import, export, archive, and check the notice data set.
     [Authorize]
     [RequireFunction(AppFunctions.DeviceDataSet)]
     public class DeviceDataSetController : Controller
@@ -310,15 +309,39 @@ namespace ANDtrMedicalSafety.Controllers
 
                 var rowErrors = new List<string>();
 
-                if (title.Length == 0) rowErrors.Add("Title is required");
-                if (description.Length == 0) rowErrors.Add("Description is required");
-                if (deviceName.Length == 0) rowErrors.Add("DeviceName is required");
-                if (manufacturer.Length == 0) rowErrors.Add("Manufacturer is required");
+                if (title.Length == 0)
+                {
+                    rowErrors.Add("Title is required");
+                }
+                if (description.Length == 0)
+                {
+                    rowErrors.Add("Description is required");
+                }
+                if (deviceName.Length == 0)
+                {
+                    rowErrors.Add("DeviceName is required");
+                }
+                if (manufacturer.Length == 0)
+                {
+                    rowErrors.Add("Manufacturer is required");
+                }
 
-                if (title.Length > NoticeRules.TitleMax) rowErrors.Add($"Title is longer than {NoticeRules.TitleMax} characters");
-                if (description.Length > NoticeRules.DescriptionMax) rowErrors.Add($"Description is longer than {NoticeRules.DescriptionMax} characters");
-                if (deviceName.Length > NoticeRules.DeviceNameMax) rowErrors.Add($"DeviceName is longer than {NoticeRules.DeviceNameMax} characters");
-                if (manufacturer.Length > NoticeRules.ManufacturerMax) rowErrors.Add($"Manufacturer is longer than {NoticeRules.ManufacturerMax} characters");
+                if (title.Length > NoticeRules.TitleMax)
+                {
+                    rowErrors.Add($"Title is longer than {NoticeRules.TitleMax} characters");
+                }
+                if (description.Length > NoticeRules.DescriptionMax)
+                {
+                    rowErrors.Add($"Description is longer than {NoticeRules.DescriptionMax} characters");
+                }
+                if (deviceName.Length > NoticeRules.DeviceNameMax)
+                {
+                    rowErrors.Add($"DeviceName is longer than {NoticeRules.DeviceNameMax} characters");
+                }
+                if (manufacturer.Length > NoticeRules.ManufacturerMax)
+                {
+                    rowErrors.Add($"Manufacturer is longer than {NoticeRules.ManufacturerMax} characters");
+                }
 
                 var recallType = NoticeRules.NormalizeRecallType(recallText);
                 if (recallType == null)

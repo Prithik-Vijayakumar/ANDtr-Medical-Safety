@@ -42,7 +42,7 @@ namespace ANDtrMedicalSafety.ViewModels
     {
         public SafetyNotice Notice { get; set; } = new();
 
-        /// <summary>How many risk-review findings already use this notice.</summary>
+        // Findings that already reference this notice.
         public int FindingCount { get; set; }
     }
 }

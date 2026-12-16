@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.ViewModels;
 using Microsoft.AspNetCore.Authentication;
@@ -72,12 +72,9 @@ namespace ANDtrMedicalSafety.Controllers
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme);
 
-            if (HttpContext != null)
-            {
-                await HttpContext.SignInAsync(
-                    CookieAuthenticationDefaults.AuthenticationScheme,
-                    new ClaimsPrincipal(identity));
-            }
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity));
 
             return RedirectToAction("Index", "Home");
         }
@@ -86,11 +83,8 @@ namespace ANDtrMedicalSafety.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            if (HttpContext != null)
-            {
-                await HttpContext.SignOutAsync(
-                    CookieAuthenticationDefaults.AuthenticationScheme);
-            }
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
 
             return RedirectToAction(nameof(Login));
         }

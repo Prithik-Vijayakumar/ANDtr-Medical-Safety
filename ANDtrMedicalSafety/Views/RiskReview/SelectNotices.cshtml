@@ -1,70 +1,92 @@
-﻿@model IEnumerable<ANDtrMedicalSafety.Models.SafetyNotice>
+@model IEnumerable<ANDtrMedicalSafety.Models.SafetyNotice>
 
 @{
     ViewData["Title"] = "Select Safety Notices";
+    var recallTypes = ViewBag.RecallTypes as IEnumerable<string> ?? Enumerable.Empty<string>();
+    var manufacturers = ViewBag.Manufacturers as IEnumerable<string> ?? Enumerable.Empty<string>();
+    var searchTerm = ViewData["SearchTerm"]?.ToString();
+    var selectedRecallType = ViewData["RecallType"]?.ToString();
+    var selectedManufacturer = ViewData["Manufacturer"]?.ToString();
+    var hasFilters = !string.IsNullOrWhiteSpace(searchTerm)
+        || !string.IsNullOrWhiteSpace(selectedRecallType)
+        || !string.IsNullOrWhiteSpace(selectedManufacturer);
 }
 
-<link rel="stylesheet"
-      href="~/css/risk-review.css"
-      asp-append-version="true" />
-<link rel="stylesheet"
-      href="~/css/select-notices.css"
-      asp-append-version="true" />
+<link rel="stylesheet" href="~/css/risk-review.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/select-notices.css" asp-append-version="true" />
 
 <div class="risk-review-page select-notices-page">
-
-    <div class="rr-breadcrumb">
-        Risk Management / New Risk Review
-    </div>
-
+    <div class="rr-breadcrumb">Risk Management / New Risk Review</div>
     <h1 class="rr-heading">Select Safety Notices</h1>
-
-    <p class="rr-subtitle">
-        Create a risk review by selecting relevant
-        medical device safety notices.
-    </p>
+    <p class="rr-subtitle">Create a risk review by selecting relevant medical device safety notices.</p>
 
     <div class="rr-steps">
-
         <div class="rr-step active" aria-current="step">
             <span class="rr-step-number">1</span>
             Select Notices
         </div>
-
         <div class="rr-step-line"></div>
-
         <div class="rr-step">
             <span class="rr-step-number">2</span>
             Add Comments
         </div>
-
         <div class="rr-step-line"></div>
-
         <div class="rr-step">
             <span class="rr-step-number">3</span>
             Save Review
         </div>
-
     </div>
 
-    <div class="rr-panel">
+    <section class="rr-panel" aria-label="Search and select safety notices">
+        <form asp-controller="RiskReview" asp-action="SelectNotices" method="get" class="notice-search-form">
+            <div class="notice-search-field">
+                <label for="searchTerm" class="rr-label">Search notices</label>
+                <input id="searchTerm"
+                       type="search"
+                       name="searchTerm"
+                       value="@searchTerm"
+                       class="rr-input"
+                       placeholder="Title, device, or manufacturer" />
+            </div>
+            <div class="notice-search-field">
+                <label for="recallType" class="rr-label">Recall type</label>
+                <select id="recallType" name="recallType" class="rr-input">
+                    <option value="">All recall types</option>
+                    @foreach (var recall in recallTypes)
+                    {
+                        <option value="@recall" selected="@(selectedRecallType == recall ? "selected" : null)">@recall</option>
+                    }
+                </select>
+            </div>
+            <div class="notice-search-field">
+                <label for="manufacturer" class="rr-label">Manufacturer</label>
+                <select id="manufacturer" name="manufacturer" class="rr-input">
+                    <option value="">All manufacturers</option>
+                    @foreach (var name in manufacturers)
+                    {
+                        <option value="@name" selected="@(selectedManufacturer == name ? "selected" : null)">@name</option>
+                    }
+                </select>
+            </div>
+            <div class="notice-search-actions">
+                <button type="submit" class="rr-btn-primary">Search</button>
+                @if (hasFilters)
+                {
+                    <a asp-controller="RiskReview" asp-action="SelectNotices" class="notice-clear-link">Clear filters</a>
+                }
+            </div>
+        </form>
 
         @if (!Model.Any())
         {
-            <div class="alert alert-info">
-                No safety notices are available.
+            <div class="alert alert-info" role="status">
+                @(hasFilters ? "No safety notices match these filters." : "No safety notices are available.")
             </div>
         }
         else
         {
-            <form asp-controller="RiskReview"
-                  asp-action="AddSelectedNotices"
-                  method="post">
-
-                <label for="reviewTitle" class="rr-label">
-                    Risk Review Title
-                </label>
-
+            <form asp-controller="RiskReview" asp-action="AddSelectedNotices" method="post" class="notice-selection-form">
+                <label for="reviewTitle" class="rr-label">Risk Review Title</label>
                 <input type="text"
                        id="reviewTitle"
                        name="reviewTitle"
@@ -72,90 +94,55 @@
                        placeholder="Enter risk review title"
                        required />
 
-                <h2 class="rr-section-heading">
-                    Available Safety Notices (@Model.Count())
-                </h2>
+                <h2 class="rr-section-heading">Available Safety Notices (@Model.Count())</h2>
 
                 @foreach (var notice in Model)
                 {
-                    <label class="rr-notice-card">
-
-                        <input type="checkbox"
+                    <article class="rr-notice-card">
+                        <input id="notice-@notice.NoticeID"
+                               type="checkbox"
                                name="selectedNoticeIds"
                                value="@notice.NoticeID" />
-
-                        <span class="rr-notice-info">
-
-                            <span class="rr-notice-title d-block">
-                                @notice.Title
-                            </span>
-
+                        <div class="rr-notice-info">
+                            <label for="notice-@notice.NoticeID" class="rr-notice-title">@notice.Title</label>
                             <span class="rr-notice-meta d-block">
-                                Device: @notice.DeviceName
-                                <br />
-                                Manufacturer: @notice.Manufacturer
-                                <br />
-                                Published:
-                                @notice.NoticeDate.ToString("dd MMM yyyy")
+                                Device: @notice.DeviceName<br />
+                                Manufacturer: @notice.Manufacturer<br />
+                                Published: @notice.NoticeDate.ToString("dd MMM yyyy")
                             </span>
-
-                        </span>
-
-                        <span class="rr-notice-type">
-                            @notice.RecallType
-                        </span>
-
-                    </label>
+                            <details class="notice-details">
+                                <summary>View notice details</summary>
+                                <p>@notice.Description</p>
+                            </details>
+                        </div>
+                        <span class="rr-notice-type">@notice.RecallType</span>
+                    </article>
                 }
 
                 <div class="rr-actions">
-
-                    <span id="selectionCount"
-                          class="rr-selection-count"
-                          aria-live="polite">
-                        0 notices selected
-                    </span>
-
-                    <button type="submit"
-                            class="rr-btn-primary">
-                        Add Selected Notices &rarr;
-                    </button>
-
+                    <span id="selectionCount" class="rr-selection-count" aria-live="polite">0 notices selected</span>
+                    <button type="submit" class="rr-btn-primary">Add Selected Notices &rarr;</button>
                 </div>
-
             </form>
         }
-
-    </div>
-
+    </section>
 </div>
 
 <script>
-    const checkboxes = document.querySelectorAll(
-        'input[name="selectedNoticeIds"]'
-    );
-
-    const selectionCount =
-        document.getElementById("selectionCount");
+    const checkboxes = document.querySelectorAll('input[name="selectedNoticeIds"]');
+    const selectionCount = document.getElementById("selectionCount");
 
     function updateSelectionCount() {
+        if (!selectionCount) {
+            return;
+        }
 
-        if (!selectionCount) return;
-
-        const count = document.querySelectorAll(
-            'input[name="selectedNoticeIds"]:checked'
-        ).length;
-
-        selectionCount.textContent =
-            count + (count === 1
-                ? " notice selected"
-                : " notices selected");
+        const count = document.querySelectorAll('input[name="selectedNoticeIds"]:checked').length;
+        selectionCount.textContent = count + (count === 1 ? " notice selected" : " notices selected");
     }
 
     checkboxes.forEach(function (checkbox) {
-        checkbox.addEventListener(
-            "change", updateSelectionCount
-        );
+        checkbox.addEventListener("change", updateSelectionCount);
     });
 
     updateSelectionCount();

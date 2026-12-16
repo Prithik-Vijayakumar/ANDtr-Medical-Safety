@@ -3,11 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ANDtrMedicalSafety.Services
 {
-    /// <summary>
-    /// Replaces [Authorize(Roles = "...")]. Access is granted only if an administrator
-    /// has switched the function on for the signed-in user's role (US4).
-    /// Usage: [RequireFunction(AppFunctions.RiskReviews)]
-    /// </summary>
+    // Checks the signed-in user's current role permissions for this action.
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false)]
     public class RequireFunctionAttribute : TypeFilterAttribute
     {

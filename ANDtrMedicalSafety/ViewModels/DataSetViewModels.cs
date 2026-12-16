@@ -12,7 +12,7 @@ namespace ANDtrMedicalSafety.ViewModels
 
         public string? Manufacturer { get; set; }
 
-        /// <summary>all | active | archived</summary>
+        // One of: all, active, or archived.
         public string Status { get; set; } = "all";
 
         public List<string> Manufacturers { get; set; } = new();
@@ -23,10 +23,10 @@ namespace ANDtrMedicalSafety.ViewModels
 
         public int ArchivedCount { get; set; }
 
-        /// <summary>Notices with a blank required field.</summary>
+        // Notices with a blank required field.
         public int IncompleteCount { get; set; }
 
-        /// <summary>Notices that share title + device + date with another notice.</summary>
+        // Notices that share a title, device, and date with another notice.
         public int DuplicateCount { get; set; }
     }
 

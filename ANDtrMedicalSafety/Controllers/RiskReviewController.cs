@@ -1,4 +1,4 @@
-﻿using ANDtrMedicalSafety.Services;
+using ANDtrMedicalSafety.Services;
 using System.Security.Claims;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
@@ -21,11 +21,51 @@ namespace ANDtrMedicalSafety.Controllers
 
         // US07 - Retrieve safety notices
         [HttpGet]
-        public async Task<IActionResult> SelectNotices()
+        public async Task<IActionResult> SelectNotices(
+            string? searchTerm,
+            string? recallType,
+            string? manufacturer)
         {
-            var notices = await _context.SafetyNotices
-                .Where(n => !n.IsArchived)
-                .OrderByDescending(n => n.NoticeDate)
+            var noticesQuery = _context.SafetyNotices
+                .AsNoTracking()
+                .Where(notice => !notice.IsArchived);
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var normalizedSearch = searchTerm.Trim().ToLowerInvariant();
+                noticesQuery = noticesQuery.Where(notice =>
+                    notice.Title.ToLower().Contains(normalizedSearch) ||
+                    notice.DeviceName.ToLower().Contains(normalizedSearch) ||
+                    notice.Manufacturer.ToLower().Contains(normalizedSearch));
+            }
+
+            if (!string.IsNullOrWhiteSpace(recallType))
+            {
+                noticesQuery = noticesQuery.Where(notice => notice.RecallType == recallType);
+            }
+
+            if (!string.IsNullOrWhiteSpace(manufacturer))
+            {
+                var normalizedManufacturer = manufacturer.Trim().ToLowerInvariant();
+                noticesQuery = noticesQuery.Where(notice =>
+                    notice.Manufacturer.ToLower() == normalizedManufacturer);
+            }
+
+            var notices = await noticesQuery
+                .OrderByDescending(notice => notice.NoticeDate)
+                .ThenBy(notice => notice.Title)
+                .ToListAsync();
+
+            ViewData["SearchTerm"] = searchTerm;
+            ViewData["RecallType"] = recallType;
+            ViewData["Manufacturer"] = manufacturer;
+            ViewBag.RecallTypes = NoticeRules.RecallTypes;
+            ViewBag.Manufacturers = await _context.SafetyNotices
+                .AsNoTracking()
+                .Where(notice => !notice.IsArchived)
+                .Select(notice => notice.Manufacturer)
+                .Distinct()
+                .OrderBy(name => name)
                 .ToListAsync();
 
             return View(notices);
@@ -212,21 +252,22 @@ namespace ANDtrMedicalSafety.Controllers
             _context.RiskReviews.Add(review);
             await _context.SaveChangesAsync();
 
-            // Save findings and comments
-            foreach (var notice in selectedNotices)
-            {
-                var finding = new Finding
+            var findings = selectedNotices
+                .Select(notice => new Finding
                 {
                     ReviewID = review.ReviewID,
                     NoticeID = notice.NoticeID,
                     FindingDetails = notice.Description,
                     CreatedDate = DateTime.Now
-                };
+                })
+                .ToList();
 
-                _context.Findings.Add(finding);
-                await _context.SaveChangesAsync();
+            _context.Findings.AddRange(findings);
+            await _context.SaveChangesAsync();
 
-                var commentText = noticeComments[notice.NoticeID];
+            foreach (var finding in findings)
+            {
+                var commentText = noticeComments[finding.NoticeID];
                 if (!string.IsNullOrWhiteSpace(commentText))
                 {
                     _context.Comments.Add(new Comment

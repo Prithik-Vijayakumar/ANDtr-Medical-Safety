@@ -1,6 +1,6 @@
 namespace ANDtrMedicalSafety.Models
 {
-    /// <summary>Validation rules shared by the notice form (US6) and the CSV import (US5).</summary>
+    // Shared rules keep notice entry and CSV imports consistent.
     public static class NoticeRules
     {
         public const int TitleMax = 200;
@@ -17,12 +17,12 @@ namespace ANDtrMedicalSafety.Models
             "Correction"
         };
 
-        /// <summary>Returns the canonical recall type, or null if the text is not a known type.</summary>
+        // Return the standard spelling for a supported recall type.
         public static string? NormalizeRecallType(string? value) =>
             RecallTypes.FirstOrDefault(type =>
                 string.Equals(type, value?.Trim(), StringComparison.OrdinalIgnoreCase));
 
-        /// <summary>Two notices with the same key are treated as duplicates.</summary>
+        // The title, device, and date together identify duplicate notices.
         public static string DuplicateKey(string title, string deviceName, DateTime noticeDate) =>
             $"{title.Trim().ToLowerInvariant()}|{deviceName.Trim().ToLowerInvariant()}|{noticeDate:yyyyMMdd}";
     }

@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ANDtrMedicalSafety.Controllers
 {
-    // US6 - As an Admin I want to add, update and remove safety notices to ensure
-    // information for staff is correct and relevant.
+    // Lets administrators add, update, and remove individual notices.
     [Authorize]
     [RequireFunction(AppFunctions.SafetyNotices)]
     public class SafetyNoticesController : Controller

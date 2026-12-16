@@ -8,11 +8,7 @@ namespace ANDtrMedicalSafety.Models
         string[] DefaultRoles,
         bool AdminLocked = false);
 
-    /// <summary>
-    /// Catalogue of every function an administrator can switch on or off per role (US4).
-    /// "AdminLocked" functions can never be removed from the Administrator role,
-    /// so an administrator cannot lock themselves out.
-    /// </summary>
+    // AdminLocked functions keep administrators from removing their own core access.
     public static class AppFunctions
     {
         public const string AdministratorRole = "Administrator";

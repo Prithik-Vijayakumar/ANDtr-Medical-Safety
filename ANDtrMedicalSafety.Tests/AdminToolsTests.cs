@@ -62,7 +62,7 @@ namespace ANDtrMedicalSafety.Tests
             RecallType = "Class I Recall"
         };
 
-        // ---------- US4: roles & permissions ----------
+        // Role permissions
 
         [Fact]
         public async Task GetAllowedFunctions_ReturnsOnlyFunctionsGrantedToTheUsersRole()
@@ -135,7 +135,7 @@ namespace ANDtrMedicalSafety.Tests
             }
         }
 
-        // ---------- US6: add / update / remove notices ----------
+        // Safety notice management
 
         [Fact]
         public async Task Create_WithValidNotice_SavesItAndRedirects()
@@ -263,7 +263,7 @@ namespace ANDtrMedicalSafety.Tests
             Assert.NotNull(controller.TempData["ErrorMessage"]);
         }
 
-        // ---------- US5: data set ----------
+        // Device data set
 
         [Fact]
         public async Task BulkAction_Archive_ThenRestore_TogglesIsArchived()

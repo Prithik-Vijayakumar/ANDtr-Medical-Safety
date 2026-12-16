@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using ANDtrMedicalSafety.Services;
 using ANDtrMedicalSafety.Data;
 using ANDtrMedicalSafety.Models;
@@ -19,7 +19,6 @@ namespace ANDtrMedicalSafety.Controllers
         {
             _context = context;
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Index(int reviewId)
